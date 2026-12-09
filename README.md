@@ -1,10 +1,8 @@
 # 亲族与共约 Kindred-Covenant
 
+ (4.1.261208)
+
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](./LICENSE)
-
-曾经有一个不完美的乌托邦，然后一帮人走出来，开始搭建一个能容纳所有人的新乌托邦
-
----
 
 ## 当前组织结构
 
