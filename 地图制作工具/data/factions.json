@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "description": "世界历507年末。成员关系从 nations.json 读取；配色、标注位置均为制图参数。",
+    "sources": ["专题/大事件年表.md", "专题/全球基础数据.md", "专题/中英文对照参考.md"]
+  },
+  "factions": {
+    "ums": {
+      "name": "现代国家联盟",
+      "short_name": "联盟",
+      "founded": 479,
+      "roles": ["constituent", "core", "ally"],
+      "color": "#457BC3",
+      "border_color": "#153967",
+      "light_border_color": "#7DC9FF",
+      "membership_colors": {
+        "core": "#224F99"
+      },
+      "label_positions": [[5100, 1655]]
+    },
+    "cns": {
+      "name": "意识国家联合体",
+      "short_name": "联合体",
+      "founded": 482,
+      "roles": ["member", "observer", "administered", "ally"],
+      "color": "#399A69",
+      "border_color": "#105637",
+      "light_border_color": "#6DD6A0",
+      "membership_colors": {
+        "observer": "#9DCA82",
+        "administered": "#14634A"
+      },
+      "label_positions": [[3970, 820], [2530, 2570]]
+    }
+  }
+}

@@ -3,5 +3,8 @@ __pycache__/
 
 *.txt
 *.kra
+*.kra~
+*.png
+*.svg
 
 亲族与共约.md

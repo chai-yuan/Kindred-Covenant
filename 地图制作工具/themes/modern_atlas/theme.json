@@ -1,0 +1,155 @@
+{
+  "id": "modern_atlas",
+  "name": "现代政区地图集",
+  "description": "清爽现代印刷风格：浅蓝渐变海洋、柔和政区填色、像素级国界/虚线省界、河流与清晰黑体标注。",
+  "steps": [
+    {
+      "id": "01_ocean",
+      "type": "ocean_fill",
+      "name": "01 海洋底色与近海浅滩",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "color": "#B3D4E8",
+        "use_lat_gradient": true,
+        "polar_color": "#93BCD4",
+        "shallow_width": 6,
+        "shallow_color": "#D6ECF7",
+        "ocean_only": true
+      }
+    },
+    {
+      "id": "02_land",
+      "type": "land_fill",
+      "name": "02 陆地与无主地基底",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "color": "#EAE6DA"
+      }
+    },
+    {
+      "id": "03_provinces",
+      "type": "province_fill",
+      "name": "03 国家政区着色",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "color_mode": "alliance",
+        "saturation": 0.72,
+        "brightness": 1.12,
+        "tint_color": "#F7F3E8",
+        "tint_strength": 0.22,
+        "clip_to_land": true
+      }
+    },
+    {
+      "id": "04_rivers",
+      "type": "rivers",
+      "name": "04 河流与湖泊",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.95,
+      "params": {
+        "color": "#5CA5D6",
+        "dilate_px": 0,
+        "clip_to_land": true
+      }
+    },
+    {
+      "id": "05_prov_border",
+      "type": "province_border",
+      "name": "05 国内省界线",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.55,
+      "params": {
+        "color": "#3B3E45",
+        "thickness": 1,
+        "internal_only": true,
+        "dashed": true,
+        "dash_period": 6
+      }
+    },
+    {
+      "id": "06_nation_border",
+      "type": "nation_border",
+      "name": "06 国界线",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.92,
+      "params": {
+        "color": "#1E2229",
+        "thickness": 2,
+        "include_unclaimed": true
+      }
+    },
+    {
+      "id": "07_coastline",
+      "type": "coastline_border",
+      "name": "07 海岸线轮廓",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.85,
+      "params": {
+        "color": "#38607A",
+        "thickness": 1,
+        "placement": "outer"
+      }
+    },
+    {
+      "id": "08_graticule",
+      "type": "graticule",
+      "name": "08 经纬网与图边刻度",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.92,
+      "params": {
+        "step_degrees": 15,
+        "minor_degrees": 5,
+        "color": "#648CA6",
+        "equator_color": "#3C6B8A",
+        "special_color": "#426F89",
+        "line_width": 1,
+        "ocean_only": false
+      }
+    },
+    {
+      "id": "09_factions",
+      "type": "faction_overlay",
+      "name": "09 阵营外缘与名录",
+      "enabled": true,
+      "params": {}
+    },
+    {
+      "id": "10_routes",
+      "type": "routes",
+      "name": "10 航道与贸易通路",
+      "enabled": true,
+      "params": {}
+    },
+    {
+      "id": "11_labels",
+      "type": "labels",
+      "name": "11 国家地名标注",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "show_nations": true,
+        "show_provinces": false,
+        "font_style": "sans",
+        "nation_font_size": 52,
+        "province_font_size": 20,
+        "text_color": "#1A1E24",
+        "stroke_color": "#FFFFFF",
+        "stroke_width": 4,
+        "min_nation_pixels": 1500,
+        "min_province_pixels": 8000
+      }
+    }
+  ]
+}

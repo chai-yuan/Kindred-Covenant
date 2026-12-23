@@ -1,0 +1,28 @@
+{
+  "project_name": "亲族与共约 · 世界地图工坊",
+  "map_date": "世界历 507 年末",
+  "canvas": {
+    "width": 7200,
+    "height": 3200,
+    "pixels_per_degree": 20.0,
+    "km_per_pixel": 4.0
+  },
+  "geography": {
+    "prime_meridian_x": 4450,
+    "axial_tilt": 23.5
+  },
+  "inputs": {
+    "coastline": "../图片/海岸线图.png",
+    "nations_map": "../图片/清理后/国界图.png",
+    "provinces_map": "../图片/清理后/省份图.png",
+    "rivers": "../图片/河流与湖泊.png"
+  },
+  "data": {
+    "factions": "data/factions.json",
+    "routes": "data/routes.json",
+    "nations": "data/nations.json",
+    "provinces": "data/provinces.json"
+  },
+  "default_theme": "modern_atlas",
+  "output_dir": "output"
+}

@@ -1,4 +1,4 @@
-# 亲族与共约 Kindred-Covenant
+# 亲族与共约 Kindred&Covenant
 
  (4.1.261212)
 

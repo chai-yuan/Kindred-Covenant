@@ -1,0 +1,187 @@
+{
+  "id": "parchment_vintage",
+  "name": "古典羊皮纸海图",
+  "description": "展示主题自带插件算子的能力：暖棕纸张质感、低饱和复古政区色、海图波纹线与宋体地名。",
+  "steps": [
+    {
+      "id": "01_ocean",
+      "type": "ocean_fill",
+      "name": "01 羊皮纸海洋底色",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "color": "#DDD1B5",
+        "use_lat_gradient": true,
+        "polar_color": "#CBBCA0",
+        "shallow_width": 4,
+        "shallow_color": "#E6DBC2",
+        "ocean_only": true
+      }
+    },
+    {
+      "id": "02_ripple",
+      "type": "parchment_coast_ripple",
+      "name": "02 复古海岸水波纹（插件）",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.75,
+      "params": {
+        "color": "#7A664B",
+        "rings": 3,
+        "spacing_px": 5
+      }
+    },
+    {
+      "id": "03_land",
+      "type": "land_fill",
+      "name": "03 羊皮纸陆地基底",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "color": "#EDE3CC"
+      }
+    },
+    {
+      "id": "04_provinces",
+      "type": "province_fill",
+      "name": "04 复古手绘上色",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.85,
+      "params": {
+        "color_mode": "nation",
+        "saturation": 0.48,
+        "brightness": 1.08,
+        "tint_color": "#E8D7B4",
+        "tint_strength": 0.35,
+        "clip_to_land": true
+      }
+    },
+    {
+      "id": "05_rivers",
+      "type": "rivers",
+      "name": "05 墨水河流",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.85,
+      "params": {
+        "color": "#647E87",
+        "dilate_px": 0,
+        "clip_to_land": true
+      }
+    },
+    {
+      "id": "06_prov_border",
+      "type": "province_border",
+      "name": "06 省界虚线",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.45,
+      "params": {
+        "color": "#5C4B37",
+        "thickness": 1,
+        "internal_only": true,
+        "dashed": true,
+        "dash_period": 8
+      }
+    },
+    {
+      "id": "07_nation_border",
+      "type": "nation_border",
+      "name": "07 墨褐国界",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.9,
+      "params": {
+        "color": "#453424",
+        "thickness": 2,
+        "include_unclaimed": true
+      }
+    },
+    {
+      "id": "08_coastline",
+      "type": "coastline_border",
+      "name": "08 墨线海岸轮廓",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.95,
+      "params": {
+        "color": "#3E2F20",
+        "thickness": 2,
+        "placement": "outer"
+      }
+    },
+    {
+      "id": "09_graticule",
+      "type": "graticule",
+      "name": "09 航海经纬线",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.8,
+      "params": {
+        "step_degrees": 20,
+        "minor_degrees": 10,
+        "color": "#877459",
+        "equator_color": "#725337",
+        "special_color": "#87603F",
+        "ink": "#503921",
+        "halo": "#EFE2C8",
+        "line_width": 1,
+        "ocean_only": true
+      }
+    },
+    {
+      "id": "10_grain",
+      "type": "parchment_grain",
+      "name": "10 羊皮纸颗粒叠层（插件）",
+      "enabled": true,
+      "blend_mode": "multiply",
+      "opacity": 0.32,
+      "params": {
+        "paper_color": "#F0E4CA",
+        "grain_strength": 0.08,
+        "vignette_strength": 0.22,
+        "seed": 42
+      }
+    },
+    {
+      "id": "11_factions",
+      "type": "faction_overlay",
+      "name": "11 阵营外缘与名录",
+      "enabled": false,
+      "params": {
+        "paper": "#F3E8D0",
+        "ink": "#453424"
+      }
+    },
+    {
+      "id": "12_routes",
+      "type": "routes",
+      "name": "12 航道与贸易通路",
+      "enabled": false,
+      "params": {"paper": "#F3E8D0", "ink": "#453424"}
+    },
+    {
+      "id": "13_labels",
+      "type": "labels",
+      "name": "13 宋体复古地名",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.95,
+      "params": {
+        "show_nations": true,
+        "show_provinces": false,
+        "font_style": "serif",
+        "nation_font_size": 54,
+        "province_font_size": 20,
+        "text_color": "#2C2014",
+        "stroke_color": "#F3E8D0",
+        "stroke_width": 4,
+        "min_nation_pixels": 1500,
+        "min_province_pixels": 8000
+      }
+    }
+  ]
+}

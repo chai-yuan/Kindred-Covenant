@@ -1,0 +1,696 @@
+{
+  "_meta": {
+    "description": "以国界图RGB+省份图RGB为键；未命名省份不作标注，地形留待作者填写。三个微小色块保留原键待核查。",
+    "format_version": 1
+  },
+  "provinces": {
+    "#4E516A+#4E516A": {
+      "name": "",
+      "nation_id": "#000000",
+      "province_color": "#4E516A",
+      "terrain": "",
+      "label_pos": null,
+      "note": "微小色块，归属待核查"
+    },
+    "#737373+#737373": {
+      "name": "",
+      "nation_id": "#000000",
+      "province_color": "#737373",
+      "terrain": "",
+      "label_pos": null,
+      "note": "微小色块，归属待核查"
+    },
+    "#FFFFFF+#FFFFFF": {
+      "name": "",
+      "nation_id": "#000000",
+      "province_color": "#FFFFFF",
+      "terrain": "",
+      "label_pos": null,
+      "note": "微小色块，归属待核查"
+    },
+    "#001943+#001943": {
+      "name": "",
+      "nation_id": "#001943",
+      "province_color": "#001943",
+      "terrain": "",
+      "label_pos": null,
+      "note": "疑为微区域或边界像素"
+    },
+    "#001943+#232D3E": {
+      "name": "",
+      "nation_id": "#001943",
+      "province_color": "#232D3E",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#001943+#364051": {
+      "name": "",
+      "nation_id": "#001943",
+      "province_color": "#364051",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#001943+#4A5465": {
+      "name": "",
+      "nation_id": "#001943",
+      "province_color": "#4A5465",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#001943+#646E7E": {
+      "name": "",
+      "nation_id": "#001943",
+      "province_color": "#646E7E",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#001943+#7A8495": {
+      "name": "",
+      "nation_id": "#001943",
+      "province_color": "#7A8495",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#0041B1+#0041B1": {
+      "name": "",
+      "nation_id": "#0041B1",
+      "province_color": "#0041B1",
+      "terrain": "",
+      "label_pos": null,
+      "note": "疑为微区域或边界像素"
+    },
+    "#0041B1+#2C4673": {
+      "name": "",
+      "nation_id": "#0041B1",
+      "province_color": "#2C4673",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#0041B1+#415B88": {
+      "name": "",
+      "nation_id": "#0041B1",
+      "province_color": "#415B88",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#0041B1+#516B98": {
+      "name": "",
+      "nation_id": "#0041B1",
+      "province_color": "#516B98",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#254900+#2D3B1E": {
+      "name": "",
+      "nation_id": "#254900",
+      "province_color": "#2D3B1E",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#254900+#3C4B2E": {
+      "name": "",
+      "nation_id": "#254900",
+      "province_color": "#3C4B2E",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#254900+#49573A": {
+      "name": "",
+      "nation_id": "#254900",
+      "province_color": "#49573A",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#254900+#566547": {
+      "name": "",
+      "nation_id": "#254900",
+      "province_color": "#566547",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#254900+#819073": {
+      "name": "",
+      "nation_id": "#254900",
+      "province_color": "#819073",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#266CE5+#266CE5": {
+      "name": "",
+      "nation_id": "#266CE5",
+      "province_color": "#266CE5",
+      "terrain": "",
+      "label_pos": null,
+      "note": "疑为微区域或边界像素"
+    },
+    "#266CE5+#2E4A7A": {
+      "name": "",
+      "nation_id": "#266CE5",
+      "province_color": "#2E4A7A",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#266CE5+#324E7E": {
+      "name": "",
+      "nation_id": "#266CE5",
+      "province_color": "#324E7E",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#266CE5+#456191": {
+      "name": "",
+      "nation_id": "#266CE5",
+      "province_color": "#456191",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#266CE5+#5B78A7": {
+      "name": "",
+      "nation_id": "#266CE5",
+      "province_color": "#5B78A7",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#266CE5+#7490C0": {
+      "name": "",
+      "nation_id": "#266CE5",
+      "province_color": "#7490C0",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#266CE5+#7E9ACA": {
+      "name": "",
+      "nation_id": "#266CE5",
+      "province_color": "#7E9ACA",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#266CE5+#84A0D1": {
+      "name": "",
+      "nation_id": "#266CE5",
+      "province_color": "#84A0D1",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#2B4063+#2B4063": {
+      "name": "",
+      "nation_id": "#2B4063",
+      "province_color": "#2B4063",
+      "terrain": "",
+      "label_pos": null,
+      "note": "疑为微区域或边界像素"
+    },
+    "#2B4063+#343C4A": {
+      "name": "",
+      "nation_id": "#2B4063",
+      "province_color": "#343C4A",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#2B4063+#424A58": {
+      "name": "",
+      "nation_id": "#2B4063",
+      "province_color": "#424A58",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#2B4063+#5A6371": {
+      "name": "",
+      "nation_id": "#2B4063",
+      "province_color": "#5A6371",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#2B4063+#88909E": {
+      "name": "",
+      "nation_id": "#2B4063",
+      "province_color": "#88909E",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#356800+#364B21": {
+      "name": "",
+      "nation_id": "#356800",
+      "province_color": "#364B21",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#356800+#4F633A": {
+      "name": "",
+      "nation_id": "#356800",
+      "province_color": "#4F633A",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#356800+#61754C": {
+      "name": "",
+      "nation_id": "#356800",
+      "province_color": "#61754C",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#356800+#6C8155": {
+      "name": "",
+      "nation_id": "#356800",
+      "province_color": "#6C8155",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#356800+#7C9167": {
+      "name": "",
+      "nation_id": "#356800",
+      "province_color": "#7C9167",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#356800+#899D74": {
+      "name": "",
+      "nation_id": "#356800",
+      "province_color": "#899D74",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#356800+#95A980": {
+      "name": "",
+      "nation_id": "#356800",
+      "province_color": "#95A980",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#478C00+#3D5921": {
+      "name": "",
+      "nation_id": "#478C00",
+      "province_color": "#3D5921",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#478C00+#478C00": {
+      "name": "",
+      "nation_id": "#478C00",
+      "province_color": "#478C00",
+      "terrain": "",
+      "label_pos": null,
+      "note": "疑为微区域或边界像素"
+    },
+    "#478C00+#4D6931": {
+      "name": "",
+      "nation_id": "#478C00",
+      "province_color": "#4D6931",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#478C00+#4E6A31": {
+      "name": "",
+      "nation_id": "#478C00",
+      "province_color": "#4E6A31",
+      "terrain": "",
+      "label_pos": null,
+      "note": "疑为微区域或边界像素"
+    },
+    "#478C00+#56723A": {
+      "name": "",
+      "nation_id": "#478C00",
+      "province_color": "#56723A",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#478C00+#647F47": {
+      "name": "",
+      "nation_id": "#478C00",
+      "province_color": "#647F47",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#478C00+#68844C": {
+      "name": "",
+      "nation_id": "#478C00",
+      "province_color": "#68844C",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#478C00+#738F55": {
+      "name": "",
+      "nation_id": "#478C00",
+      "province_color": "#738F55",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#478C00+#849F67": {
+      "name": "",
+      "nation_id": "#478C00",
+      "province_color": "#849F67",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#478C00+#91AD75": {
+      "name": "",
+      "nation_id": "#478C00",
+      "province_color": "#91AD75",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#4B90FF+#294571": {
+      "name": "",
+      "nation_id": "#4B90FF",
+      "province_color": "#294571",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#4B90FF+#415C89": {
+      "name": "",
+      "nation_id": "#4B90FF",
+      "province_color": "#415C89",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#4B90FF+#516D99": {
+      "name": "",
+      "nation_id": "#4B90FF",
+      "province_color": "#516D99",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#4B90FF+#637FAB": {
+      "name": "",
+      "nation_id": "#4B90FF",
+      "province_color": "#637FAB",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#4B90FF+#7591BD": {
+      "name": "",
+      "nation_id": "#4B90FF",
+      "province_color": "#7591BD",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#51617B+#414852": {
+      "name": "",
+      "nation_id": "#51617B",
+      "province_color": "#414852",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#51617B+#515762": {
+      "name": "",
+      "nation_id": "#51617B",
+      "province_color": "#515762",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#51617B+#51617B": {
+      "name": "",
+      "nation_id": "#51617B",
+      "province_color": "#51617B",
+      "terrain": "",
+      "label_pos": null,
+      "note": "疑为微区域或边界像素"
+    },
+    "#51617B+#686E79": {
+      "name": "",
+      "nation_id": "#51617B",
+      "province_color": "#686E79",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#51617B+#777E86": {
+      "name": "",
+      "nation_id": "#51617B",
+      "province_color": "#777E86",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#51617B+#888E98": {
+      "name": "",
+      "nation_id": "#51617B",
+      "province_color": "#888E98",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#51617B+#A0A7B1": {
+      "name": "",
+      "nation_id": "#51617B",
+      "province_color": "#A0A7B1",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#58AD00+#597B36": {
+      "name": "",
+      "nation_id": "#58AD00",
+      "province_color": "#597B36",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#58AD00+#6F914C": {
+      "name": "",
+      "nation_id": "#58AD00",
+      "province_color": "#6F914C",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#5E008F+#47215A": {
+      "name": "",
+      "nation_id": "#5E008F",
+      "province_color": "#47215A",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#5E008F+#5E008F": {
+      "name": "",
+      "nation_id": "#5E008F",
+      "province_color": "#5E008F",
+      "terrain": "",
+      "label_pos": null,
+      "note": "疑为微区域或边界像素"
+    },
+    "#5E008F+#5E3872": {
+      "name": "",
+      "nation_id": "#5E008F",
+      "province_color": "#5E3872",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#5E008F+#704A84": {
+      "name": "",
+      "nation_id": "#5E008F",
+      "province_color": "#704A84",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#5E008F+#815B94": {
+      "name": "",
+      "nation_id": "#5E008F",
+      "province_color": "#815B94",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#5E008F+#906AA3": {
+      "name": "",
+      "nation_id": "#5E008F",
+      "province_color": "#906AA3",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#A0AABC+#71757C": {
+      "name": "",
+      "nation_id": "#A0AABC",
+      "province_color": "#71757C",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#A0AABC+#7A7E85": {
+      "name": "",
+      "nation_id": "#A0AABC",
+      "province_color": "#7A7E85",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#A0AABC+#8C9097": {
+      "name": "",
+      "nation_id": "#A0AABC",
+      "province_color": "#8C9097",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#A0AABC+#A0AABC": {
+      "name": "",
+      "nation_id": "#A0AABC",
+      "province_color": "#A0AABC",
+      "terrain": "",
+      "label_pos": null,
+      "note": "疑为微区域或边界像素"
+    },
+    "#A0AABC+#BABEC6": {
+      "name": "",
+      "nation_id": "#A0AABC",
+      "province_color": "#BABEC6",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#B34D22+#69402F": {
+      "name": "",
+      "nation_id": "#B34D22",
+      "province_color": "#69402F",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#B34D22+#7C5342": {
+      "name": "",
+      "nation_id": "#B34D22",
+      "province_color": "#7C5342",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#B34D22+#906756": {
+      "name": "",
+      "nation_id": "#B34D22",
+      "province_color": "#906756",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#B34D22+#A37A69": {
+      "name": "",
+      "nation_id": "#B34D22",
+      "province_color": "#A37A69",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#B34D22+#B34D22": {
+      "name": "",
+      "nation_id": "#B34D22",
+      "province_color": "#B34D22",
+      "terrain": "",
+      "label_pos": null,
+      "note": "疑为微区域或边界像素"
+    },
+    "#B34D22+#B58C7B": {
+      "name": "",
+      "nation_id": "#B34D22",
+      "province_color": "#B58C7B",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#BEEC44+#667936": {
+      "name": "",
+      "nation_id": "#BEEC44",
+      "province_color": "#667936",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#BEEC44+#819451": {
+      "name": "",
+      "nation_id": "#BEEC44",
+      "province_color": "#819451",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#BEEC44+#95A864": {
+      "name": "",
+      "nation_id": "#BEEC44",
+      "province_color": "#95A864",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#FFD038+#877437": {
+      "name": "",
+      "nation_id": "#FFD038",
+      "province_color": "#877437",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#FFD038+#C8B578": {
+      "name": "",
+      "nation_id": "#FFD038",
+      "province_color": "#C8B578",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#FFD038+#D7C487": {
+      "name": "",
+      "nation_id": "#FFD038",
+      "province_color": "#D7C487",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    },
+    "#FFD038+#E6D396": {
+      "name": "",
+      "nation_id": "#FFD038",
+      "province_color": "#E6D396",
+      "terrain": "",
+      "label_pos": null,
+      "note": ""
+    }
+  }
+}
