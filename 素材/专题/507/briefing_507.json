@@ -1,0 +1,289 @@
+{
+  "_meta": {
+    "description": "世界历 507 年末暗夜战略态势图（night_briefing）纯中文配置文件。支持直接编辑城市灯光、左侧 Markdown 梗概路径与阵营图表数据。",
+    "sources": [
+      "亲族与共约4.1.md",
+      "专题/全球基础数据.md",
+      "专题/联盟领导人.md",
+      "专题/联合体模型沿革.md",
+      "专题/大事件年表.md"
+    ]
+  },
+  "curved_banners": [
+    {
+      "text": "现代国家联盟",
+      "points": [
+        [
+          2785,
+          1975
+        ],
+        [
+          3450,
+          1735
+        ],
+        [
+          4140,
+          1945
+        ],
+        [
+          4665,
+          2385
+        ]
+      ],
+      "font_size": 146,
+      "color": "#F3F1E6",
+      "glow_color": "#5AB8F0",
+      "stroke_color": "#060C14",
+      "letter_spacing": 1.35,
+      "opacity": 0.95
+    }
+  ],
+  "frontlines": [
+    {
+      "name": "季安河停火线",
+      "group_a": [
+        "#5E008F"
+      ],
+      "group_b": [
+        "#0041B1"
+      ],
+      "primary_color": "#E8382F",
+      "secondary_color": "#F5C642",
+      "thickness": 5
+    },
+    {
+      "name": "东大陆阵营前沿",
+      "group_a": [
+        "#2B4063",
+        "#266CE5",
+        "#51617B",
+        "#001943"
+      ],
+      "group_b": [
+        "#478C00",
+        "#356800"
+      ],
+      "primary_color": "#E83E33",
+      "secondary_color": "#F2BC3D",
+      "thickness": 5
+    }
+  ],
+  "major_cities": [
+    {
+      "name": "联盟首都",
+      "pos": [
+        4450,
+        2005
+      ],
+      "nation_id": "#001943",
+      "tier": "capital",
+      "light_scale": 1.95,
+      "label_offset": [
+        18,
+        -4
+      ]
+    },
+    {
+      "name": "白塔",
+      "pos": [
+        4426,
+        1205
+      ],
+      "nation_id": "#58AD00",
+      "tier": "capital",
+      "light_scale": 1.65,
+      "label_offset": [
+        -18,
+        2
+      ],
+      "label_anchor": "rm"
+    },
+    {
+      "name": "季鸢束母国中枢",
+      "pos": [
+        2245,
+        2105
+      ],
+      "nation_id": "#5E008F",
+      "tier": "capital",
+      "light_scale": 1.85,
+      "label_offset": [
+        18,
+        6
+      ]
+    },
+    {
+      "name": "茫溪渺核心谷地",
+      "pos": [
+        5120,
+        815
+      ],
+      "nation_id": "#B34D22",
+      "tier": "capital",
+      "light_scale": 1.85,
+      "label_offset": [
+        18,
+        2
+      ]
+    },
+    {
+      "name": "海贝涟主港",
+      "pos": [
+        3560,
+        1820
+      ],
+      "nation_id": "#266CE5",
+      "tier": "major",
+      "light_scale": 1.55,
+      "label_offset": [
+        14,
+        -18
+      ]
+    },
+    {
+      "name": "黑森林陆桥西港",
+      "pos": [
+        2024,
+        2165
+      ],
+      "nation_id": "#254900",
+      "tier": "major",
+      "light_scale": 1.35,
+      "label_offset": [
+        14,
+        14
+      ]
+    },
+    {
+      "name": "黑森林陆桥东港",
+      "pos": [
+        2769,
+        2322
+      ],
+      "nation_id": "#254900",
+      "tier": "major",
+      "light_scale": 1.35,
+      "label_offset": [
+        14,
+        4
+      ]
+    },
+    {
+      "name": "凝绒簇核心圈",
+      "pos": [
+        4300,
+        2775
+      ],
+      "nation_id": "#A0AABC",
+      "tier": "major",
+      "light_scale": 1.35,
+      "label_offset": [
+        14,
+        -2
+      ]
+    }
+  ],
+  "history_sidebar": {
+    "enabled": true,
+    "markdown_path": "../素材/专题/507_暗夜态势/briefing_507_sidebar.md",
+    "text_x": 115,
+    "text_y": 310,
+    "text_width": 985,
+    "max_bottom_y": 3070,
+    "fade_solid_x": 1020,
+    "fade_end_x": 1680,
+    "fade_color": "#05070A",
+    "fade_max_alpha": 238,
+    "accent_color": "#D9B978",
+    "text_color": "#F0EFE8",
+    "body_color": "#DDDCD4"
+  },
+  "ums_overlay": {
+    "enabled": true,
+    "show_leader": false,
+    "x": 4808,
+    "y": 1415,
+    "width": 1560,
+    "accent_color": "#64B2E8",
+    "secondary_accent": "#E8BE62",
+    "emblem_svg": "../素材/徽记/现代国家联盟.svg",
+    "emblem_width": 410,
+    "title": "现代国家联盟",
+    "subtitle": "世界历 507 年 12 月 · 东大陆与季安河东岸",
+    "leader": {
+      "portrait_path": "../素材/立绘/ums_zhilan.png",
+      "role": "第三任最高协调官",
+      "name": "织岚-枫沐缇",
+      "placeholder_hint": "织岚-枫沐缇",
+      "placeholder_tint": "#3B7AD9"
+    },
+    "hemicycle": {
+      "title": "现代国家联盟中央议事会",
+      "center_value": "180",
+      "center_sub": "总席位",
+      "rows": 5,
+      "groups": [
+        {
+          "label": "生产界别席",
+          "count": 46,
+          "color": "#4A98D6"
+        },
+        {
+          "label": "调度与财政席",
+          "count": 34,
+          "color": "#DFB459"
+        },
+        {
+          "label": "海贝涟代表",
+          "count": 30,
+          "color": "#38AD9E"
+        },
+        {
+          "label": "络泽结代表",
+          "count": 22,
+          "color": "#E07A5F"
+        },
+        {
+          "label": "缀榴宿代表",
+          "count": 22,
+          "color": "#C97A9E"
+        },
+        {
+          "label": "雾凇翎代表",
+          "count": 20,
+          "color": "#7F9CF5"
+        },
+        {
+          "label": "季鸢束代表",
+          "count": 6,
+          "color": "#A374D6"
+        }
+      ]
+    }
+  },
+  "cns_overlay": {
+    "enabled": true,
+    "show_leader": false,
+    "x": 3078,
+    "y": 307,
+    "width": 1300,
+    "accent_color": "#4AD692",
+    "secondary_accent": "#F0C562",
+    "emblem_svg": "../素材/徽记/意识国家联合体.svg",
+    "emblem_width": 330,
+    "title": "意识国家联合体",
+    "subtitle": "世界历 507 年 12 月 · 委员会与观察接口",
+    "leader": {
+      "portrait_path": "../素材/立绘/cns_fuyuan.png",
+      "role": "委员会记录员",
+      "name": "符源",
+      "placeholder_hint": "符源",
+      "placeholder_tint": "#2EB872"
+    },
+    "labor_table": {
+      "title": "工时核算锚定表（千分之）",
+      "subtitle": "生产 1 小时折算等效标准工时 · 1000‰ = 基准 1.00",
+      "csv_path": "../素材/专题/507_暗夜态势/cns_labor_table.csv"
+    }
+  }
+}

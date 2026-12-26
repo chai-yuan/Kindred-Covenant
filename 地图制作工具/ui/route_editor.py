@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QLineEdit, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
-from core.routes import KINDS, control_points, route_path, save_routes, validate_routes, visible_segments
+from engine.routes import KINDS, control_points, route_path, save_routes, validate_routes, visible_segments
 
 
 class RouteEditor(QWidget):

@@ -5,12 +5,13 @@ from collections import defaultdict
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from core.canvas import parse_hex_color
-from core.context import WorldContext
-from core.factions import MEMBERSHIPS
-from core.step import BaseStep, ParamSpec, register_step
+from engine.canvas import parse_hex_color
+from engine.context import WorldContext
+from engine.factions import MEMBERSHIPS
+from engine.fonts import load_cjk_font
+from engine.step import BaseStep, ParamSpec, register_step
+from engine.svg import render_svg
 from ._morph import erode_mask
-from .labels import _load_cjk_font
 
 
 DASH_PERIODS = {"observer": 35, "ally": 17}
@@ -21,27 +22,6 @@ def _border_color(faction, params):
     if params["light_borders"]:
         color = faction.get("light_border_color", color)
     return parse_hex_color(color)
-
-
-def _render_svg(path, width):
-    """在内存中用 QtSvg 栅格化透明徽记，不需要创建窗口或 QApplication。"""
-    from PySide6.QtGui import QImage, QPainter
-    from PySide6.QtSvg import QSvgRenderer
-
-    renderer = QSvgRenderer(str(path))
-    box = renderer.viewBoxF()
-    if not renderer.isValid() or box.isEmpty():
-        raise ValueError(f"无法读取阵营徽记：{path}")
-    height = max(1, round(width * box.height() / box.width()))
-    surface = QImage(width * 2, height * 2, QImage.Format.Format_RGBA8888)
-    surface.fill(0)
-    painter = QPainter(surface)
-    try:
-        renderer.render(painter)
-    finally:
-        painter.end()
-    icon = Image.frombytes("RGBA", (surface.width(), surface.height()), bytes(surface.constBits()))
-    return icon.resize((width, height), Image.Resampling.LANCZOS)
 
 
 def _emblems(image, ctx, groups, params):
@@ -55,7 +35,7 @@ def _emblems(image, ctx, groups, params):
         if not (on_map or in_key):
             continue
         width = max(1, round(spec.get("width", 320) * params["emblem_scale"]))
-        icon = _render_svg(ctx.tool_root / spec["path"], max(120, width) if on_map else 120)
+        icon = render_svg(ctx.resolve_path(spec["path"]), max(120, width) if on_map else 120)
         if in_key:
             flag = Image.new("RGBA", (120, 80), spec["flag_field"])
             mark = icon.copy()
@@ -77,9 +57,9 @@ def _emblems(image, ctx, groups, params):
 
 def _legend(image, ctx, groups, params, flags):
     """名单兼作线型图例；按实际内容量确定版面大小。"""
-    title = _load_cjk_font("sans", 57)
-    heading = _load_cjk_font("sans", 47)
-    body = _load_cjk_font("sans", 39)
+    title = load_cjk_font("sans", 57)
+    heading = load_cjk_font("sans", 47)
+    body = load_cjk_font("sans", 39)
     ink = parse_hex_color(params["ink"])
     rows = []
     for fid in [*ctx.factions, None]:
@@ -131,7 +111,7 @@ class FactionOverlayStep(BaseStep):
     step_type = "faction_overlay"
     display_name = "阵营边界与名录"
     description = "实线表示阵营主体，长虚线表示观察成员，短虚线表示外部盟友。可与国家色或阵营色叠加。"
-    depends_on_json = True
+    data_deps = frozenset({"world"})
     param_specs = (
         ParamSpec("show_emblems", "海上阵营徽记", "bool", True),
         ParamSpec("emblem_scale", "徽记缩放倍率", "float", 1.0, min_val=0.25, max_val=2, step=0.05),
@@ -183,7 +163,7 @@ class FactionOverlayStep(BaseStep):
         flags = _emblems(image, ctx, groups, params)
         if params["show_names"]:
             draw = ImageDraw.Draw(image)
-            font = _load_cjk_font("sans", params["font_size"])
+            font = load_cjk_font("sans", params["font_size"])
             for fid, faction in ctx.factions.items():
                 if fid in groups:
                     for point in faction.get("label_positions", []):

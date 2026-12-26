@@ -1,0 +1,233 @@
+{
+  "id": "night_briefing",
+  "name": "暗夜战略态势图（507）",
+  "description": "暗黑夜景卫星灯光与战略情报 HUD 风格：深海蓝黑基底、城市灯光与发光路网、热点前沿双色警示、跨洲弯曲联盟大字及海域阵营情报面板。",
+  "steps": [
+    {
+      "id": "01_ocean",
+      "type": "ocean_fill",
+      "name": "01 深海午夜基底",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "color": "#070E18",
+        "use_lat_gradient": true,
+        "polar_color": "#03070D",
+        "shallow_width": 10,
+        "shallow_color": "#10273B",
+        "ocean_only": true
+      }
+    },
+    {
+      "id": "02_land",
+      "type": "land_fill",
+      "name": "02 未划界暗夜陆地",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "color": "#12171F"
+      }
+    },
+    {
+      "id": "03_night_provinces",
+      "type": "night_province_fill",
+      "name": "03 暗夜政区与内缘辉光",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.96,
+      "params": {
+        "brightness": 0.96,
+        "edge_glow_strength": 0.56,
+        "edge_glow_radius": 18,
+        "terrain_grain": 0.14,
+        "seed": 507
+      }
+    },
+    {
+      "id": "04_rivers",
+      "type": "rivers",
+      "name": "04 灰白水系",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.62,
+      "params": {
+        "color": "#B8C0C8",
+        "dilate_px": 0,
+        "clip_to_land": true
+      }
+    },
+    {
+      "id": "05_night_lights",
+      "type": "night_city_lights",
+      "name": "05 卫星夜景灯光与发光路网",
+      "enabled": true,
+      "blend_mode": "screen",
+      "opacity": 0.96,
+      "params": {
+        "briefing_json": "../素材/专题/507_暗夜态势/briefing_507.json",
+        "city_density": 1.05,
+        "road_brightness": 0.88,
+        "bloom_intensity": 1.08,
+        "seed": 50712
+      }
+    },
+    {
+      "id": "06_graticule",
+      "type": "graticule",
+      "name": "06 战术航空经纬网",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.58,
+      "params": {
+        "step_degrees": 15,
+        "minor_degrees": 5,
+        "color": "#16354C",
+        "equator_color": "#286082",
+        "special_color": "#1E4B68",
+        "ink": "#5F9BB8",
+        "halo": "#050B12",
+        "line_width": 1,
+        "ocean_only": false
+      }
+    },
+    {
+      "id": "07_prov_border",
+      "type": "province_border",
+      "name": "07 隐约省界细线",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.24,
+      "params": {
+        "color": "#88A8C2",
+        "thickness": 1,
+        "internal_only": true,
+        "dashed": false,
+        "dash_period": 6
+      }
+    },
+    {
+      "id": "08_tactical_borders",
+      "type": "tactical_borders",
+      "name": "08 战术国界与前沿警示线",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.95,
+      "params": {
+        "briefing_json": "../素材/专题/507_暗夜态势/briefing_507.json",
+        "coast_color": "#4BA8D8",
+        "border_color": "#DCEEFF",
+        "border_thickness": 2,
+        "show_frontlines": true,
+        "show_faction_rim": true
+      }
+    },
+    {
+      "id": "09_sea_routes",
+      "type": "routes",
+      "name": "09 远洋航道微光",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.42,
+      "params": {
+        "show_sea": true,
+        "show_rail": false,
+        "show_land": false,
+        "show_hidden": false,
+        "show_nodes": false,
+        "show_numbers": false,
+        "show_legend": false,
+        "width_scale": 0.65,
+        "light_lines": true,
+        "paper": "#070E18",
+        "ink": "#9BC8E2",
+        "private_color": "#F0A868"
+      }
+    },
+    {
+      "id": "10_curved_banner",
+      "type": "curved_banner",
+      "name": "10 跨洲弯曲发光大字",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 0.96,
+      "params": {
+        "briefing_json": "../素材/专题/507_暗夜态势/briefing_507.json",
+        "scale": 1.0,
+        "glow_radius": 14
+      }
+    },
+    {
+      "id": "11_night_labels",
+      "type": "night_labels",
+      "name": "11 暗夜地名与首都城市标",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "briefing_json": "../素材/专题/507_暗夜态势/briefing_507.json",
+        "nation_font_size": 52,
+        "ums_member_scale": 0.72,
+        "show_cities": true,
+        "city_font_size": 25
+      }
+    },
+    {
+      "id": "12_briefing_hud",
+      "type": "briefing_hud",
+      "name": "12 边缘渐变梗概与阵营情报",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "briefing_json": "../素材/专题/507_暗夜态势/briefing_507.json",
+        "show_history": true,
+        "show_ums": true,
+        "show_cns": true
+      }
+    },
+    {
+      "id": "12b_map_legend",
+      "type": "map_legend",
+      "name": "12b 图例与多纬度比例尺",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "show_legend": true,
+        "legend_x": 1470,
+        "legend_y": 2777,
+        "show_climate": true,
+        "climate_note": "全球年均温  10.5 °C",
+        "columns": 3,
+        "show_scale": true,
+        "scale_style": "multi_lat",
+        "scale_max_km": 2000,
+        "scale_x": 5465,
+        "scale_y": 2746,
+        "box_width": 1210,
+        "font_style": "serif",
+        "paper": "#081320",
+        "paper_opacity": 82,
+        "ink": "#C8E0F0",
+        "accent": "#5AB8F0"
+      }
+    },
+    {
+      "id": "13_retro_finish",
+      "type": "retro_finish",
+      "name": "13 七八十年代胶片与模拟光栅质感",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "vignette_strength": 0.18,
+        "scanline_opacity": 0.045,
+        "scanline_pitch": 4,
+        "film_grain": 0.018,
+        "seed": 1979
+      }
+    }
+  ]
+}

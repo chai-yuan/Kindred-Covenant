@@ -27,14 +27,16 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from core.canvas import create_transparent_canvas, save_png_lossless
-from core.context import WorldContext
-from core.factions import MAP_MODES, MEMBERSHIPS, apply_map_mode
-from core.pipeline import Pipeline, StepConfig, StepResult
-from core.step import StepRegistry
-from core.theme import ThemeManager
+from engine.canvas import create_transparent_canvas, save_png_lossless
+from engine.context import WorldContext
+from engine.factions import MAP_MODES, MEMBERSHIPS, apply_map_mode
+from engine.pipeline import Pipeline, StepConfig, StepResult
+from engine.step import StepRegistry
+from engine.theme import ThemeManager
 from ui.canvas_view import PixelMapView
+from ui.city_label_editor import CityLabelEditor
 from ui.inspector_panel import InspectorPanel
+from ui.layout_editor import LayoutEditor
 from ui.route_editor import RouteEditor
 
 
@@ -258,6 +260,24 @@ class MapStudioWindow(QMainWindow):
         self.routes = RouteEditor(self.ctx, self.canvas_view)
         self.inspector.addTab(self.routes, "线路")
         self.routes.changed.connect(self._rerun_and_display)
+        self.layout_editor = LayoutEditor(
+            self.ctx,
+            self.pipeline,
+            self.canvas_view,
+            lambda: self.theme_manager.save_theme_steps(self._current_theme_id, self.pipeline.steps),
+        )
+        self.inspector.addTab(self.layout_editor, "版面")
+        self.layout_editor.changed.connect(self._on_layout_changed)
+        self.layout_editor.saved_message.connect(lambda msg: self.statusBar().showMessage(msg, 4500))
+        self.city_label_editor = CityLabelEditor(
+            self.ctx,
+            self.pipeline,
+            self.canvas_view,
+            lambda: self._current_theme_id,
+        )
+        self.inspector.addTab(self.city_label_editor, "城市与标注")
+        self.city_label_editor.changed.connect(self._rerun_and_display)
+        self.city_label_editor.saved_message.connect(lambda msg: self.statusBar().showMessage(msg, 4500))
         self.inspector.currentChanged.connect(self._on_inspector_tab)
 
         splitter.addWidget(left_panel)
@@ -288,11 +308,25 @@ class MapStudioWindow(QMainWindow):
         if self.routes.isVisible():
             self.routes.setFocus()
             self.routes.save_changes()
+        elif self.layout_editor.isVisible():
+            self.layout_editor.setFocus()
+            self.layout_editor.save_changes()
+        elif self.city_label_editor.isVisible():
+            self.city_label_editor.setFocus()
+            self.city_label_editor.save_changes()
         else:
             self.inspector.entity_tab.apply_and_save()
 
+    def _on_layout_changed(self) -> None:
+        # 同步右侧步骤参数面板（若当前正选中对应图层）并立刻局部重绘
+        step_idx = self._selected_step_index()
+        if 0 <= step_idx < len(self.pipeline.steps):
+            self.inspector.step_tab.load_step(self.pipeline.steps[step_idx])
+        self._rerun_and_display()
+
     def _on_inspector_tab(self, index: int) -> None:
-        if self.inspector.widget(index) is self.routes:
+        active_w = self.inspector.widget(index)
+        if active_w is self.routes:
             self.tool_combo.setCurrentIndex(0)
             self.view_mode_combo.setCurrentIndex(0)
             self.canvas_view.set_province_highlight(None)
@@ -300,13 +334,38 @@ class MapStudioWindow(QMainWindow):
             if any(s.step_type == "routes" and not s.enabled for s in self.pipeline.steps):
                 self.apply_map_mode("trade")
             self.step_list.setCurrentRow(len(self.pipeline.steps))
+        elif active_w is self.layout_editor:
+            self.tool_combo.setCurrentIndex(0)
+            self.view_mode_combo.setCurrentIndex(0)
+            self.canvas_view.set_province_highlight(None)
+            self.canvas_view.set_anchor_marker(None)
+            self.step_list.setCurrentRow(len(self.pipeline.steps))
+            self.layout_editor.refresh()
+        elif active_w is self.city_label_editor:
+            self.tool_combo.setCurrentIndex(0)
+            self.view_mode_combo.setCurrentIndex(0)
+            self.canvas_view.set_province_highlight(None)
+            self.canvas_view.set_anchor_marker(None)
+            self.step_list.setCurrentRow(len(self.pipeline.steps))
+            self.city_label_editor.refresh()
 
     def _discard_route_edits(self) -> bool:
-        if not self.routes.dirty:
-            return True
-        reply = QMessageBox.question(self, "线路尚未保存", "放弃未保存的线路修改？",
-                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-        return reply == QMessageBox.Yes
+        if self.routes.dirty:
+            reply = QMessageBox.question(self, "线路尚未保存", "放弃未保存的线路修改？",
+                                         QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if reply != QMessageBox.Yes:
+                return False
+        if self.layout_editor.dirty:
+            reply = QMessageBox.question(self, "版面尚未保存", "放弃未保存的版面位置修改？",
+                                         QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if reply != QMessageBox.Yes:
+                return False
+        if self.city_label_editor.dirty:
+            reply = QMessageBox.question(self, "城市与标注尚未保存", "放弃未保存的城市与文字标注修改？",
+                                         QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if reply != QMessageBox.Yes:
+                return False
+        return True
 
     def closeEvent(self, event):
         if self._discard_route_edits():
@@ -330,6 +389,8 @@ class MapStudioWindow(QMainWindow):
         self.pipeline.set_steps(theme.clone_steps())
         self.pipeline.clear_cache()
         self._rebuild_step_list(select_row=len(self.pipeline.steps))  # 默认选中最后一步
+        self.layout_editor.clear_state()
+        self.city_label_editor.refresh()
         self._rerun_and_display()
 
     def _rebuild_step_list(self, select_row: int = 0) -> None:
@@ -411,6 +472,13 @@ class MapStudioWindow(QMainWindow):
     def _on_theme_combo_changed(self, idx: int) -> None:
         tid = self.theme_combo.itemData(idx)
         if tid and tid != self._current_theme_id:
+            if not self._discard_route_edits():
+                old_idx = self.theme_combo.findData(self._current_theme_id)
+                if old_idx >= 0:
+                    self.theme_combo.blockSignals(True)
+                    self.theme_combo.setCurrentIndex(old_idx)
+                    self.theme_combo.blockSignals(False)
+                return
             if self.inspector.currentWidget() is self.routes:
                 self.inspector.setCurrentWidget(self.inspector.step_tab)
             self._select_theme(tid)
@@ -421,6 +489,7 @@ class MapStudioWindow(QMainWindow):
         apply_map_mode(self.pipeline.steps, mode)
         self.view_mode_combo.setCurrentIndex(0)
         self._rebuild_step_list(select_row=len(self.pipeline.steps))
+        self.layout_editor.refresh()
         self.statusBar().showMessage(f"已切换至{MAP_MODES[mode]}，可用“保存主题配置”保留方案。", 3500)
 
     def _on_view_mode_changed(self, idx: int) -> None:
@@ -429,7 +498,7 @@ class MapStudioWindow(QMainWindow):
 
     def _on_tool_mode_changed(self, idx: int) -> None:
         self._interaction_mode = str(self.tool_combo.itemData(idx) or "select")
-        if self._interaction_mode != "select" and self.inspector.currentWidget() is self.routes:
+        if self._interaction_mode != "select" and self.inspector.currentWidget() in (self.routes, self.layout_editor, self.city_label_editor):
             self.inspector.setCurrentWidget(self.inspector.step_tab)
         self.canvas_view.set_tool_mode(self._interaction_mode)
 
@@ -459,6 +528,7 @@ class MapStudioWindow(QMainWindow):
         step_idx = row - 1
         if 0 <= step_idx < len(self.pipeline.steps):
             self.pipeline.steps[step_idx].enabled = item.checkState() == Qt.CheckState.Checked
+            self.layout_editor.refresh()
             self._rerun_and_display()
 
     def _on_add_step(self) -> None:
@@ -593,6 +663,8 @@ class MapStudioWindow(QMainWindow):
             self.ctx.reload_rasters()
             self.ctx.reload_json_data()
             self.routes.reload()
+            self.layout_editor.clear_state()
+            self.city_label_editor.clear_state()
             self.inspector.entity_tab.select_province(self.inspector.entity_tab.selected_province_key)
             self._rerun_and_display()
             self.statusBar().showMessage("已重新加载全部底图 PNG 与 JSON。", 3500)

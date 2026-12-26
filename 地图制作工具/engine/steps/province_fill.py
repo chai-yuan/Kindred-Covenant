@@ -7,11 +7,11 @@ from typing import Any, Dict
 
 import numpy as np
 
-from core.canvas import create_transparent_canvas, parse_hex_color
-from core.context import WorldContext
-from core.factions import faction_color
-from core.step import BaseStep, ParamSpec, register_step
-from steps._morph import adjust_rgb_palette
+from engine.canvas import create_transparent_canvas, parse_hex_color
+from engine.context import WorldContext
+from engine.factions import faction_color
+from engine.step import BaseStep, ParamSpec, register_step
+from ._morph import adjust_rgb_palette
 
 
 _ALLIANCE_FALLBACK_COLORS = [
@@ -38,7 +38,7 @@ class ProvinceFillStep(BaseStep):
     step_type = "province_fill"
     display_name = "政区填色"
     description = "按国家色、省份原色、国家微调色或联盟色为所有已划界省份上色，支持主题统一调色。"
-    depends_on_json = True
+    data_deps = frozenset({"world"})
     param_specs = (
         ParamSpec(
             "color_mode",

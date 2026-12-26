@@ -5,10 +5,10 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
-from core.canvas import parse_hex_color
-from core.routes import KINDS, route_path, visible_segments
-from core.step import BaseStep, ParamSpec, register_step
-from .labels import _load_cjk_font
+from engine.canvas import parse_hex_color
+from engine.fonts import load_cjk_font
+from engine.routes import KINDS, route_path, visible_segments
+from engine.step import BaseStep, ParamSpec, register_step
 
 
 def _stroke(draw, path, kind, color, width, halo):
@@ -36,7 +36,7 @@ def _badge(draw, point, index, font, color, paper):
 
 
 def _legend(draw, ctx, entries, params, number_font):
-    title, body = _load_cjk_font("sans", 50), _load_cjk_font("sans", 34)
+    title, body = load_cjk_font("sans", 50), load_cjk_font("sans", 34)
     x, top = params["legend_x"], params["legend_y"]
     paper, ink = params["paper"], params["ink"]
     networks = dict.fromkeys(r.get("network", "private") for _, r, _ in entries)
@@ -73,14 +73,14 @@ class RoutesStep(BaseStep):
     step_type = "routes"
     display_name = "航道与贸易通路"
     description = "编号与右侧名录对应。可切换到「线路」页拖动节点，或编辑 data/routes.json。"
-    depends_on_json = True
+    data_deps = frozenset({"world", "routes"})
     param_specs = (
         *(ParamSpec(f"show_{k}", label, "bool", True) for k, label in KINDS.items()),
         ParamSpec("show_nodes", "标记集散点", "bool", True),
         ParamSpec("show_numbers", "线路编号", "bool", True),
         ParamSpec("show_legend", "线路名录", "bool", True),
         ParamSpec("legend_x", "名录 X", "int", 5500, min_val=0),
-        ParamSpec("legend_y", "名录 Y", "int", 1060, min_val=0),
+        ParamSpec("legend_y", "名录 Y", "int", 850, min_val=0),
         ParamSpec("width_scale", "线宽倍率", "float", 1.0, min_val=0.4, max_val=3, step=0.1),
         ParamSpec("private_color", "民间贸易颜色", "color", "#A0441B"),
         ParamSpec("paper", "底色与描边", "color", "#F6F4EB"),
@@ -91,7 +91,7 @@ class RoutesStep(BaseStep):
     def render(self, ctx, canvas, params):
         image = Image.new("RGBA", (ctx.width, ctx.height))
         draw = ImageDraw.Draw(image)
-        number_font = _load_cjk_font("sans", 24)
+        number_font = load_cjk_font("sans", 24)
         paper = params["paper"]
         entries, badges, nodes = [], [], {}
         for i, route in enumerate(ctx.route_data["routes"].values(), 1):

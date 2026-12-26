@@ -1,4 +1,4 @@
-"""分层数据流执行引擎 Pipeline：从全透明画布开始逐层合成，支持增量缓存与单步检查。"""
+"""分层数据流执行引擎 Pipeline：从全透明画布开始逐层合成，支持声明式增量缓存与单步检查。"""
 
 from __future__ import annotations
 
@@ -73,11 +73,23 @@ class Pipeline:
 
     def set_steps(self, steps: List[StepConfig]) -> None:
         self.steps = list(steps)
-        # 保留前面未变化步骤的缓存前缀；run() 时按 cache_key 自动校验
 
     def clear_cache(self) -> None:
         self._cache.clear()
         self._isolated_cache.clear()
+
+    def _pipeline_snapshot(self, exclude_index: int) -> Dict[str, Dict[str, Any]]:
+        """收集当前管线中其他已启用步骤的解析参数与不透明度，供图例图层联动。"""
+        snapshot: Dict[str, Dict[str, Any]] = {}
+        for i, other in enumerate(self.steps):
+            if i == exclude_index or not other.enabled:
+                continue
+            impl = StepRegistry.create(other.step_type)
+            snapshot[other.step_type] = {
+                "params": impl.resolve_params(other.params),
+                "opacity": round(float(other.opacity), 4),
+            }
+        return snapshot
 
     def _compute_cache_key(
         self,
@@ -85,14 +97,14 @@ class Pipeline:
         ctx: WorldContext,
         cfg: StepConfig,
         step_impl: BaseStep,
+        pipeline_snapshot: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> str:
         payload = {
             "prev": prev_key,
             "w": ctx.width,
             "h": ctx.height,
             "raster_v": ctx.raster_version,
-            "data_v": ctx.data_version if step_impl.depends_on_json else 0,
-            "route_v": ctx.route_version if cfg.step_type == "routes" else 0,
+            "deps": ctx.versions_for(step_impl.effective_data_deps()),
             "id": cfg.id,
             "type": cfg.step_type,
             "enabled": cfg.enabled,
@@ -100,6 +112,10 @@ class Pipeline:
             "opacity": round(float(cfg.opacity), 4),
             "params": step_impl.resolve_params(cfg.params),
         }
+        if step_impl.depends_on_pipeline:
+            payload["pipeline_snapshot"] = pipeline_snapshot or {}
+            payload["axial_tilt"] = float(ctx.geography.axial_tilt)
+            payload["km_per_pixel"] = float(ctx.geography.km_per_pixel)
         raw = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
         return hashlib.sha1(raw).hexdigest()
 
@@ -123,9 +139,9 @@ class Pipeline:
         for idx in range(last_idx + 1):
             cfg = self.steps[idx]
             step_impl = StepRegistry.create(cfg.step_type)
-            cache_key = self._compute_cache_key(prev_key, ctx, cfg, step_impl)
+            snapshot = self._pipeline_snapshot(idx) if step_impl.depends_on_pipeline else None
+            cache_key = self._compute_cache_key(prev_key, ctx, cfg, step_impl, snapshot)
 
-            # 尝试命中已有缓存
             if idx < len(self._cache) and self._cache[idx].cache_key == cache_key:
                 cached = self._cache[idx]
                 res = StepResult(
@@ -142,7 +158,6 @@ class Pipeline:
                     on_step_done(idx, cfg, res)
                 continue
 
-            # 未命中缓存：确保起点画布已就绪（第 0 步从全透明画布开始）
             if current_canvas is None:
                 current_canvas = create_transparent_canvas(ctx.width, ctx.height)
 
@@ -151,6 +166,8 @@ class Pipeline:
                 out_canvas = current_canvas
             else:
                 resolved = step_impl.resolve_params(cfg.params)
+                if snapshot is not None:
+                    ctx.active_steps = snapshot
                 layer_img = step_impl.render(ctx, current_canvas, resolved)
                 if step_impl.replaces_canvas:
                     out_canvas = (
@@ -188,7 +205,6 @@ class Pipeline:
             return create_transparent_canvas(ctx.width, ctx.height)
 
         step_impl = StepRegistry.create(cfg.step_type)
-        # 确保前置画布可用（供 replaces_canvas 类步骤参考）
         if step_index == 0:
             prev_canvas = create_transparent_canvas(ctx.width, ctx.height)
             prev_key = f"TRANSPARENT:{ctx.width}x{ctx.height}"
@@ -198,14 +214,16 @@ class Pipeline:
             prev_canvas = self._cache[step_index - 1].composite
             prev_key = self._cache[step_index - 1].cache_key
 
-        iso_key = self._compute_cache_key(prev_key, ctx, cfg, step_impl)
+        snapshot = self._pipeline_snapshot(step_index) if step_impl.depends_on_pipeline else None
+        iso_key = self._compute_cache_key(prev_key, ctx, cfg, step_impl, snapshot)
         cached = self._isolated_cache.get(cfg.id)
         if cached and cached[0] == iso_key:
             return cached[1]
 
         resolved = step_impl.resolve_params(cfg.params)
+        if snapshot is not None:
+            ctx.active_steps = snapshot
         layer_img = step_impl.render(ctx, prev_canvas, resolved)
-        # 仅保留最近单层缓存以节省 7200×3200 内存占用
         self._isolated_cache.clear()
         self._isolated_cache[cfg.id] = (iso_key, layer_img)
         return layer_img

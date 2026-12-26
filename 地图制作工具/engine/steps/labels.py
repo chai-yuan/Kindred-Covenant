@@ -2,43 +2,15 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
-from core.canvas import create_transparent_canvas, parse_hex_color
-from core.context import WorldContext
-from core.step import BaseStep, ParamSpec, register_step
-
-_SANS_FONT_CANDIDATES = (
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc",
-    "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
-    "C:/Windows/Fonts/msyhbd.ttc",
-    "/System/Library/Fonts/PingFang.ttc",
-)
-
-_SERIF_FONT_CANDIDATES = (
-    "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSerifCJK-SemiBold.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSerifCJK-Medium.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-    "C:/Windows/Fonts/simsun.ttc",
-)
-
-
-def _load_cjk_font(style: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    candidates = _SERIF_FONT_CANDIDATES if style == "serif" else _SANS_FONT_CANDIDATES
-    for candidate in candidates:
-        p = Path(candidate)
-        if p.exists():
-            try:
-                return ImageFont.truetype(str(p), size=size)
-            except OSError:
-                continue
-    return ImageFont.load_default()
+from engine.canvas import parse_hex_color
+from engine.context import WorldContext
+from engine.fonts import load_cjk_font
+from engine.step import BaseStep, ParamSpec, register_step
 
 
 @register_step
@@ -46,7 +18,8 @@ class LabelsStep(BaseStep):
     step_type = "labels"
     display_name = "地名标注"
     description = "在国家/省份质心或 JSON 指定的 label_pos 位置绘制中文字体标注。"
-    depends_on_json = True
+    data_deps = frozenset({"world", "labels"})
+    label_pos_field = "label_pos"
     param_specs = (
         ParamSpec("show_nations", "显示国家名", "bool", True),
         ParamSpec("short_names", "优先使用国家简称", "bool", False),
@@ -84,7 +57,7 @@ class LabelsStep(BaseStep):
                 nation_pixels[nid] = nation_pixels.get(nid, 0) + st.pixel_count
 
         if params["show_provinces"]:
-            p_font = _load_cjk_font(font_style, int(params["province_font_size"]))
+            p_font = load_cjk_font(font_style, int(params["province_font_size"]))
             min_p = int(params["min_province_pixels"])
             for pkey, st in ctx.province_stats.items():
                 if st.pixel_count < min_p:
@@ -110,6 +83,8 @@ class LabelsStep(BaseStep):
             fonts = {}
             min_n = int(params["min_nation_pixels"])
             for nid, ndata in ctx.nations.items():
+                if not ndata.get("show_label", True):
+                    continue
                 if not nation_pixels.get(nid) or nation_pixels[nid] < min_n:
                     continue
                 name = str(ndata.get("name") or "").strip()
@@ -122,7 +97,7 @@ class LabelsStep(BaseStep):
                     continue
                 size = max(1, round(params["nation_font_size"] * ndata.get("label_scale", 1)))
                 if size not in fonts:
-                    fonts[size] = _load_cjk_font(font_style, size)
+                    fonts[size] = load_cjk_font(font_style, size)
                 if ndata.get("leader"):
                     center = ctx.nation_center(nid)
                     if center and center != pos:
@@ -139,5 +114,27 @@ class LabelsStep(BaseStep):
                     stroke_width=stroke_w,
                     stroke_fill=stroke_rgba,
                 )
+
+        # 自定义自由文字标注（大洋名、海峡、山脉、区域注记等）
+        for cl in getattr(ctx, "custom_labels", []):
+            if not cl.get("enabled", True):
+                continue
+            text = str(cl.get("text") or "").strip()
+            pos = cl.get("pos")
+            if not text or not pos or len(pos) < 2:
+                continue
+            c_style = str(cl.get("font_style") or font_style)
+            c_size = max(10, int(cl.get("font_size", 36)))
+            c_font = load_cjk_font(c_style, c_size)
+            c_fill = parse_hex_color(cl["color"]) if cl.get("color") else text_rgba
+            draw.text(
+                (int(round(pos[0])), int(round(pos[1]))),
+                text,
+                font=c_font,
+                fill=c_fill,
+                anchor="mm",
+                stroke_width=stroke_w,
+                stroke_fill=stroke_rgba,
+            )
 
         return np.asarray(img, dtype=np.uint8)

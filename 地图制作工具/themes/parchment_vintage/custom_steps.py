@@ -6,10 +6,10 @@ from typing import Any, Dict
 
 import numpy as np
 
-from core.canvas import create_transparent_canvas, parse_hex_color
-from core.context import WorldContext
-from core.step import BaseStep, ParamSpec, register_step
-from steps._morph import dilate_mask
+from engine.canvas import create_transparent_canvas, parse_hex_color
+from engine.context import WorldContext
+from engine.step import BaseStep, ParamSpec, register_step
+from engine.steps._morph import dilate_mask
 
 
 @register_step
@@ -17,7 +17,7 @@ class ParchmentCoastRippleStep(BaseStep):
     step_type = "parchment_coast_ripple"
     display_name = "复古海岸水波纹"
     description = "【主题插件算子】在海岸线外侧生成古典海图风格的等距细波纹轮廓线。"
-    depends_on_json = False
+    data_deps = frozenset()
     param_specs = (
         ParamSpec("color", "水波纹颜色", "color", "#8C785B"),
         ParamSpec("rings", "波纹圈数", "int", 3, min_val=1, max_val=6, step=1),
@@ -46,7 +46,7 @@ class ParchmentGrainStep(BaseStep):
     step_type = "parchment_grain"
     display_name = "羊皮纸颗粒质感"
     description = "【主题插件算子】在全图叠加无缝平铺的程序化纸张颗粒与轻微暗角。"
-    depends_on_json = False
+    data_deps = frozenset()
     param_specs = (
         ParamSpec("paper_color", "纸张暖色基调", "color", "#EDE1C7"),
         ParamSpec("grain_strength", "颗粒强度", "float", 0.08, min_val=0.0, max_val=0.35, step=0.01),

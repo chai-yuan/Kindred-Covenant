@@ -9,20 +9,63 @@
   },
   "geography": {
     "prime_meridian_x": 4450,
-    "axial_tilt": 23.5
+    "axial_tilt": 20.0
   },
+  "assets_dir": "../素材",
   "inputs": {
-    "coastline": "../图片/海岸线图.png",
-    "nations_map": "../图片/清理后/国界图.png",
-    "provinces_map": "../图片/清理后/省份图.png",
-    "rivers": "../图片/河流与湖泊.png"
+    "coastline": "../素材/底图/海岸线图.png",
+    "nations_map": "../素材/底图/国界图.png",
+    "provinces_map": "../素材/底图/省份图.png",
+    "rivers": "../素材/底图/河流与湖泊.png"
   },
   "data": {
     "factions": "data/factions.json",
     "routes": "data/routes.json",
+    "cities": "data/cities.json",
     "nations": "data/nations.json",
     "provinces": "data/provinces.json"
   },
   "default_theme": "modern_atlas",
-  "output_dir": "output"
+  "output_dir": "output",
+  "targets": {
+    "trade_507": {
+      "label": "507 航道与贸易图",
+      "theme": "modern_atlas",
+      "map_mode": "trade",
+      "out": "output/507_贸易图.png"
+    },
+    "night_briefing_507": {
+      "label": "507 暗夜战略态势图",
+      "theme": "night_briefing",
+      "out": "output/507_暗夜态势图.png"
+    },
+    "nation_507": {
+      "label": "507 国家政区图",
+      "theme": "modern_atlas",
+      "map_mode": "nation",
+      "out": "output/507_国家图.png"
+    },
+    "faction_507": {
+      "label": "507 阵营政区图",
+      "theme": "modern_atlas",
+      "map_mode": "faction",
+      "out": "output/507_阵营图.png"
+    },
+    "mixed_507": {
+      "label": "507 国家与阵营混合图",
+      "theme": "modern_atlas",
+      "map_mode": "mixed",
+      "out": "output/507_混合图.png"
+    },
+    "parchment": {
+      "label": "古典羊皮纸海图",
+      "theme": "parchment_vintage",
+      "out": "output/world_parchment_vintage.png"
+    },
+    "dark_tactical": {
+      "label": "暗黑战略沙盘",
+      "theme": "dark_tactical",
+      "out": "output/world_dark_tactical.png"
+    }
+  }
 }

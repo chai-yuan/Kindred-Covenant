@@ -11,8 +11,8 @@
   },
   "nations": {
     "#001943": {
-      "name": "现代国家联盟核心国",
-      "short_name": "联盟核心国",
+      "name": "核心国",
+      "short_name": "核心国",
       "color": "#001943",
       "faction": "ums",
       "membership": "core",
@@ -23,8 +23,14 @@
         4415,
         2120
       ],
-      "label_scale": 0.8,
-      "note": "枫沐缇与穗风煦合并而成。首都所在经线为本初子午线。"
+      "label_scale": 0.95,
+      "note": "枫沐缇与穗风煦合并而成。首都所在经线为本初子午线。",
+      "show_label": true,
+      "leader": false,
+      "night_label_pos": [
+        4453,
+        2136
+      ]
     },
     "#266CE5": {
       "name": "海贝涟加盟国",
@@ -39,7 +45,14 @@
         3600,
         1910
       ],
-      "note": "481年并入联盟，掌握远洋航运与造船业。"
+      "note": "481年并入联盟，掌握远洋航运与造船业。",
+      "show_label": true,
+      "leader": false,
+      "label_scale": 1.35,
+      "night_label_pos": [
+        3413,
+        1675
+      ]
     },
     "#51617B": {
       "name": "雾凇翎加盟国",
@@ -51,10 +64,14 @@
       "population_wan": 2450,
       "economy_index": 305,
       "label_pos": [
-        4240,
-        2390
+        4253,
+        2334
       ],
-      "note": "486年并入联盟。位于东大陆中央山脉东侧。"
+      "note": "486年并入联盟。位于东大陆中央山脉东侧。",
+      "night_label_pos": [
+        4245,
+        2399
+      ]
     },
     "#4B90FF": {
       "name": "缀榴宿加盟国",
@@ -70,7 +87,11 @@
         2580
       ],
       "label_scale": 0.85,
-      "note": "485年并入联盟。温和的东海岸盛产浆果与甜菜。"
+      "note": "485年并入联盟。温和的东海岸盛产浆果与甜菜。",
+      "night_label_pos": [
+        4595,
+        2554
+      ]
     },
     "#2B4063": {
       "name": "络泽结加盟国",
@@ -85,12 +106,14 @@
         4000,
         1940
       ],
-      "label_scale": 0.76,
-      "note": "479年并入，联盟首个加盟国。北部为雨林，南部有沼泽与平原。"
+      "label_scale": 0.85,
+      "note": "479年并入，联盟首个加盟国。北部为雨林，南部有沼泽与平原。",
+      "show_label": true,
+      "leader": false
     },
     "#0041B1": {
       "name": "季鸢束加盟国",
-      "short_name": "季鸢束加盟国",
+      "short_name": "季鸢束",
       "color": "#0041B1",
       "faction": "ums",
       "membership": "constituent",
@@ -102,11 +125,16 @@
         2030
       ],
       "label_scale": 0.75,
-      "leader": true,
-      "note": "495年停火后在季安河东岸成立，与西岸母国隔河相望。"
+      "leader": false,
+      "note": "495年停火后在季安河东岸成立，与西岸母国隔河相望。",
+      "show_label": true,
+      "night_label_pos": [
+        2903,
+        2068
+      ]
     },
     "#BEEC44": {
-      "name": "焕曳荧国",
+      "name": "焕曳荧",
       "short_name": "焕曳荧",
       "color": "#BEEC44",
       "faction": "cns",
@@ -119,10 +147,12 @@
         1175
       ],
       "label_scale": 0.75,
-      "note": "北大陆东南部。482年与茵律染签署条约，成立联合体。"
+      "note": "北大陆东南部。482年与茵律染签署条约，成立联合体。",
+      "show_label": true,
+      "leader": false
     },
     "#FFD038": {
-      "name": "茵律染国",
+      "name": "茵律染",
       "short_name": "茵律染",
       "color": "#FFD038",
       "faction": "cns",
@@ -135,10 +165,12 @@
         1050
       ],
       "label_scale": 0.75,
-      "note": "北大陆西部。482年与焕曳荧签署条约，成立联合体。"
+      "note": "北大陆西部。482年与焕曳荧签署条约，成立联合体。",
+      "show_label": true,
+      "leader": false
     },
     "#254900": {
-      "name": "茸栖森国",
+      "name": "茸栖森",
       "short_name": "茸栖森",
       "color": "#254900",
       "faction": "cns",
@@ -150,7 +182,10 @@
         2390,
         2310
       ],
-      "note": "498年加入。横贯黑森林的重载铁路连接东西双洋。"
+      "note": "498年加入。横贯黑森林的重载铁路连接东西双洋。",
+      "show_label": true,
+      "leader": false,
+      "label_scale": 1.0
     },
     "#58AD00": {
       "name": "规约保留地",
@@ -166,11 +201,16 @@
         1300
       ],
       "label_scale": 0.63,
-      "leader": true,
-      "note": "委员会直辖，位于茵律染与焕曳荧交界的沿海地区。人口数据含委员会驻地。"
+      "leader": false,
+      "note": "委员会直辖，位于茵律染与焕曳荧交界的沿海地区。人口数据含委员会驻地。",
+      "show_label": true,
+      "night_label_pos": [
+        4456,
+        1297
+      ]
     },
     "#478C00": {
-      "name": "祈符雨国",
+      "name": "祈符雨",
       "short_name": "祈符雨",
       "color": "#478C00",
       "faction": "cns",
@@ -182,10 +222,13 @@
         3610,
         2150
       ],
-      "note": "503年成为观察成员。西部海岸农耕区与内陆草原相接。"
+      "note": "503年成为观察成员。西部海岸农耕区与内陆草原相接。",
+      "show_label": true,
+      "leader": false,
+      "label_scale": 1.0
     },
     "#356800": {
-      "name": "桦洛莎国",
+      "name": "桦洛莎",
       "short_name": "桦洛莎",
       "color": "#356800",
       "faction": "cns",
@@ -197,11 +240,14 @@
         3840,
         2480
       ],
-      "note": "504年成为观察成员。位于东大陆西南侧，煤铁重工业发达。"
+      "note": "504年成为观察成员。位于东大陆西南侧，煤铁重工业发达。",
+      "show_label": true,
+      "leader": false,
+      "label_scale": 1.0
     },
     "#5E008F": {
-      "name": "季鸢束母国",
-      "short_name": "季鸢束母国",
+      "name": "季鸢束",
+      "short_name": "季鸢束",
       "color": "#5E008F",
       "capacity_su": 3.8,
       "population_wan": 3980,
@@ -210,10 +256,13 @@
         2380,
         2010
       ],
-      "note": "495年以季安河为界停火，母国中枢内迁至西部平原。"
+      "note": "495年以季安河为界停火，母国中枢内迁至西部平原。",
+      "show_label": true,
+      "leader": false,
+      "label_scale": 1.2
     },
     "#B34D22": {
-      "name": "茫溪渺国",
+      "name": "茫溪渺",
       "short_name": "茫溪渺",
       "color": "#B34D22",
       "capacity_su": 2.8,
@@ -223,10 +272,17 @@
         5100,
         730
       ],
-      "note": "北大陆北部的独立亲族国家。"
+      "note": "北大陆北部的独立亲族国家。",
+      "show_label": true,
+      "leader": false,
+      "label_scale": 1.2,
+      "night_label_pos": [
+        5080,
+        888
+      ]
     },
     "#A0AABC": {
-      "name": "凝绒簇国",
+      "name": "凝绒簇",
       "short_name": "凝绒簇",
       "color": "#A0AABC",
       "faction": "ums",
@@ -238,7 +294,14 @@
         4250,
         2850
       ],
-      "note": "独立国家。507年秋与现代国家联盟签署《平等同盟条约》，未并入联盟。"
+      "note": "独立国家。507年秋与现代国家联盟签署《平等同盟条约》，未并入联盟。",
+      "night_label_pos": [
+        4208,
+        2864
+      ],
+      "show_label": true,
+      "leader": false,
+      "label_scale": 1.0
     }
   }
 }

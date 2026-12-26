@@ -129,7 +129,32 @@
       "type": "routes",
       "name": "10 航道与贸易通路",
       "enabled": true,
-      "params": {}
+      "params": {
+        "legend_y": 850
+      }
+    },
+    {
+      "id": "10b_cities",
+      "type": "cities",
+      "name": "10b 城市与重要地标",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "show_capitals": true,
+        "show_major": true,
+        "show_towns": true,
+        "font_style": "sans",
+        "capital_font_size": 28,
+        "city_font_size": 23,
+        "town_font_size": 19,
+        "capital_color": "#B8332A",
+        "city_color": "#222A36",
+        "ring_fill": "#FAF7EE",
+        "text_color": "#1E242B",
+        "stroke_color": "#FFFFFF",
+        "stroke_width": 3
+      }
     },
     {
       "id": "11_labels",
@@ -149,6 +174,32 @@
         "stroke_width": 4,
         "min_nation_pixels": 1500,
         "min_province_pixels": 8000
+      }
+    },
+    {
+      "id": "12_map_legend",
+      "type": "map_legend",
+      "name": "12 图例与多纬度比例尺",
+      "enabled": true,
+      "blend_mode": "normal",
+      "opacity": 1.0,
+      "params": {
+        "show_legend": true,
+        "legend_x": 5500,
+        "legend_y": 2454,
+        "show_climate": true,
+        "climate_note": "全球年均温  10.5 °C",
+        "show_scale": true,
+        "scale_style": "multi_lat",
+        "scale_max_km": 2000,
+        "scale_x": 5500,
+        "scale_y": 2788,
+        "box_width": 1210,
+        "font_style": "sans",
+        "paper": "#F6F4EB",
+        "paper_opacity": 100,
+        "ink": "#24394B",
+        "accent": "#3C6B8A"
       }
     }
   ]

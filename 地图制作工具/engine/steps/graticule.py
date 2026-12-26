@@ -5,11 +5,11 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image, ImageDraw
 
-from core.canvas import parse_hex_color
-from core.context import WorldContext
-from core.geography import format_degree
-from core.step import BaseStep, ParamSpec, register_step
-from .labels import _load_cjk_font
+from engine.canvas import parse_hex_color
+from engine.context import WorldContext
+from engine.fonts import load_cjk_font
+from engine.geography import format_degree
+from engine.step import BaseStep, ParamSpec, register_step
 
 
 def _ticks(ctx: WorldContext, longitude: bool) -> list[tuple[int, int]]:
@@ -136,7 +136,7 @@ class GraticuleStep(BaseStep):
             alpha[mask] = np.rint(alpha[mask] * (strength / 100)).astype(np.uint8)
             image.putalpha(Image.fromarray(alpha))
 
-        font = _load_cjk_font("sans", int(params["font_size"]))
+        font = load_cjk_font("sans", int(params["font_size"]))
         ink, halo = parse_hex_color(params["ink"]), parse_hex_color(params["halo"])
         if params["show_frame"]:
             _draw_frame(draw, image.size, meridians, True, major, font, ink, halo)

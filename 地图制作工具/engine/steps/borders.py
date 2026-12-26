@@ -6,10 +6,10 @@ from typing import Any, Dict
 
 import numpy as np
 
-from core.canvas import create_transparent_canvas, parse_hex_color
-from core.context import WorldContext
-from core.step import BaseStep, ParamSpec, register_step
-from steps._morph import dilate_mask, erode_mask, extract_id_boundaries
+from engine.canvas import create_transparent_canvas, parse_hex_color
+from engine.context import WorldContext
+from engine.step import BaseStep, ParamSpec, register_step
+from ._morph import dilate_mask, erode_mask, extract_id_boundaries
 
 
 @register_step
@@ -17,7 +17,7 @@ class CoastlineBorderStep(BaseStep):
     step_type = "coastline_border"
     display_name = "海岸线描边"
     description = "提取海陆交界像素轮廓，支持内描边、外描边或双侧居中描边。"
-    depends_on_json = False
+    data_deps = frozenset()
     param_specs = (
         ParamSpec("color", "海岸线颜色", "color", "#3A5A70"),
         ParamSpec("thickness", "线宽(px)", "int", 1, min_val=1, max_val=8, step=1),
@@ -60,7 +60,7 @@ class ProvinceBorderStep(BaseStep):
     step_type = "province_border"
     display_name = "省界线"
     description = "提取同一国家内部不同省份之间的像素级省界，支持虚线样式。"
-    depends_on_json = True
+    data_deps = frozenset({"world"})
     param_specs = (
         ParamSpec("color", "省界颜色", "color", "#4A4A4A"),
         ParamSpec("thickness", "线宽(px)", "int", 1, min_val=1, max_val=5, step=1),
@@ -101,7 +101,7 @@ class NationBorderStep(BaseStep):
     step_type = "nation_border"
     display_name = "国界线"
     description = "基于 JSON 有效归属提取精确国界线（修改省份归属后国界自动重算）。"
-    depends_on_json = True
+    data_deps = frozenset({"world"})
     param_specs = (
         ParamSpec("color", "国界颜色", "color", "#1E1E22"),
         ParamSpec("thickness", "线宽(px)", "int", 2, min_val=1, max_val=10, step=1),

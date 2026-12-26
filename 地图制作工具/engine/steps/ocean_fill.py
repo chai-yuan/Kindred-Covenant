@@ -6,10 +6,10 @@ from typing import Any, Dict
 
 import numpy as np
 
-from core.canvas import create_transparent_canvas, parse_hex_color
-from core.context import WorldContext
-from core.step import BaseStep, ParamSpec, register_step
-from steps._morph import dilate_mask
+from engine.canvas import create_transparent_canvas, parse_hex_color
+from engine.context import WorldContext
+from engine.step import BaseStep, ParamSpec, register_step
+from ._morph import dilate_mask
 
 
 @register_step
@@ -17,7 +17,7 @@ class OceanFillStep(BaseStep):
     step_type = "ocean_fill"
     display_name = "海洋底色"
     description = "填充海洋区域，支持赤道-极地渐变和近海浅水带。"
-    depends_on_json = False
+    data_deps = frozenset()
     param_specs = (
         ParamSpec("color", "深海基色", "color", "#A8CBE0"),
         ParamSpec("use_lat_gradient", "启用纬度渐变", "bool", True),

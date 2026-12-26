@@ -1,164 +1,151 @@
-# 世界地图制作工坊（Kindred Map Studio）1.0
+# 世界地图制作工坊（Kindred Map Studio）1.1
 
-基于 **像素级底图 + JSON 结构化设定** 的分层地图制作与交互式编辑工具。
+基于 **像素级底图 + JSON 结构化设定** 的分层地图构建流水线与可视化工作台。
 
 - **输入画布**：`7200 × 3200`，等距圆柱投影，`20 px = 1°`，沿赤道和经线每度 80 km。
-- **核心原理**：从一张全透明 `7200 × 3200` RGBA 画布出发，按顺序执行可插拔的图层算子并缓存每一步中间结果；全程无损像素操作、最近邻缩放绝不模糊。
-- **省份唯一键**：采用 `{国界图RGB}+{省份图RGB}` 复合键（如 `#B34D22+#906756`），即使不同国家内部出现相同的省份 RGB 也不会冲突。
+- **架构原则**：
+  - **素材与工具分离**：底图 PNG、矢量徽记、人物立绘、专题图文与 Krita 原稿统一放在仓库上层 `../素材/`；通用世界观表（国家/省份/阵营/城市/线路）放在 `data/`。
+  - **构建流与 UI 完全分离**：无头构建入口 [build.py](build.py) 与引擎 `engine/` 零 `PySide6` 依赖（SVG 渲染使用无头 `resvg-py`）；桌面交互工作台由 [studio.py](studio.py) 独立启动。
+  - **声明式管线与目标清单**：图层的缓存依赖由各算子的 `data_deps` 声明；常用成品图在 [config/project.json](config/project.json) 的 `targets` 中统一管理，支持单次加载底图一键批量出图。
+- **省份唯一键**：采用 `{国界图RGB}+{省份图RGB}` 复合键（如 `#B34D22+#906756`），不同国家内出现相同省份 RGB 也不会冲突。
 
 ---
 
-## 首版完工 · 世界历 507 年末
-
-本版以《亲族与共约》的 15 个政区为基础，提供国家、阵营、混合、贸易四种地图方案。默认贸易图包含经纬网、阵营名录和 19 条可见通路。制图工具与世界观数据可分别维护。
-
-### 阵营徽记
-
-从原旗稿整理的透明矢量图：[现代国家联盟](../图片/现代国家联盟.svg) · [意识国家联合体](../图片/意识国家联合体.svg)。海上使用带描边的独立徽记，名录按原旗底色合成小旗。两者都使用现有 PySide6 的 QtSvg 渲染，命令行出图无需启动工作台。
-
-- 在“阵营外缘与名录”图层中可分别开关海上徽记、名录旗帜，或调整徽记缩放倍率。
-- `data/factions.json` 的 `emblem` 中，`path` 相对 `地图制作工具/`，`center` 为原图像素中心 `[X, Y]`，`width` 为原图像素宽度，`outline` 为地图描边色，`flag_field` 为名录旗底色。`label_positions` 单独控制文字。修改后点击“重载底图 PNG”。
-
 ## 快速启动
 
-环境依赖已通过 `uv` 配置在 `.venv/` 中：
+依赖通过 `uv` 分层管理：
 
 ```bash
 cd 地图制作工具
 
-# 更新原始底图后，先重新生成政区底图
-.venv/bin/python clean_river_gaps.py
+# 仅安装无头构建流水线依赖（numpy + pillow + resvg-py，不含 PySide6）
+uv sync
 
-# 1. 启动可视化交互工作台（推荐）
-.venv/bin/python main.py
+# 若需启动桌面可视化工作台，追加安装 studio 界面依赖（PySide6）
+uv sync --extra studio
+```
 
-# 2. 查看可用主题插件
-.venv/bin/python main.py --list-themes
+### 1. 无头构建流水线（`build.py`）
 
-# 3. 命令行直接渲染成品图（无头模式）
-.venv/bin/python main.py --render --theme modern_atlas --out output/modern.png
+```bash
+# 查看所有声明的成品构建目标 / 主题插件
+.venv/bin/python build.py --list-targets
+.venv/bin/python build.py --list-themes
 
-# 4. 命令行导出每一步的中间合成图
-.venv/bin/python main.py --render --theme parchment_vintage --dump-steps output/steps
+# 一键构建全部成品图（7200×3200 底图只加载一次）
+.venv/bin/python build.py --all
+
+# 构建指定成品目标（可一次传多个）
+.venv/bin/python build.py --target trade_507 night_briefing_507
+
+# 临时按主题/模式单图渲染
+.venv/bin/python build.py --theme modern_atlas --map-mode nation --out output/507_国家图.png
+
+# 同时导出每一步的中间合成图
+.venv/bin/python build.py --theme parchment_vintage --dump-steps output/steps
+```
+
+### 2. 可视化交互工作台（`studio.py`）
+
+```bash
+# 启动默认主题工作台
+.venv/bin/python studio.py
+
+# 指定初始主题或政区方案
+.venv/bin/python studio.py --theme night_briefing
+.venv/bin/python studio.py --theme modern_atlas --map-mode trade
 ```
 
 ---
 
-## 航道与贸易通路（0.4）
-
-现代主题启动时显示贸易图。左上角 **切换政区方案 → 航道与贸易图**，或运行：
-
-```bash
-.venv/bin/python main.py --render --map-mode trade --out output/507_贸易图.png
-```
-
-图右为通路名录，编号按 `data/routes.json` 文件顺序分配，关闭某条线路不会重排后面的编号。海运为长虚线，铁路带枕木，陆路为实线，非公开通路为点线。颜色按网络区分，箭头只标明确的方向，线宽不表示贸易量。圆环是线路端点，不代表已命名城市。
-
-**数据范围**：507 年末的贸易关系与交通方式依据各条 `source` 指向的设定文档，具体集散点、港口位置、转弯和接驳方式为制图示意。初版共 20 条，默认显示 19 条；季鸢束加盟国与茸栖森之间的暗道因开通时间未定默认关闭。01 → 02 → 03 / 04 即联合体跨赤道海运、黑森林重载陆桥、东大陆西南两条支线。
-
-**微调线路**：打开右侧 **线路** 页，选中编号并点击“聚焦整条线路”。拖动白点只改当前线路，拖动蓝点会移动所有引用它的线路。`Shift + 左击` 插入转弯点；点选节点后可从当前线路移除。支持改名、类型、平滑、显隐、箭头、编号位置和撤销。松手后预览更新，点“保存线路”或在本页按 `Ctrl+S` 写回 `routes.json`。切换到其他页即隐藏编辑控制柄，导出不会带控制柄。
-
-**手工增补**：在 `routes` 对象下加一个唯一键。`points` 至少两点，可混用 `nodes` 中的名称和右键复制的 `[经度, 纬度]`，例如：
-
-```json
-"example": {
-  "name": "示例支线",
-  "kind": "sea",
-  "network": "ums",
-  "points": ["核心国东岸", [22.5, -35.5], "缀榴宿东岸"],
-  "width": 6,
-  "badge_at": 0.5,
-  "enabled": false
-}
-```
-
-- `kind`：`sea` 海运、`rail` 铁路、`land` 陆路、`hidden` 非公开通路。`network` 为阵营 ID 或 `private`；可用 `color` 覆盖线色。`badge_at` 表示沿线比例（0 至 1）；`smooth` 默认开启，`arrow` 默认关闭。命名节点强制经过，普通拐点可圆滑过渡。
-- 拖动时按约 1 像素间距检查线路中心，提示首处穿陆或越海的经纬度。海运允许两端落岸；检查只参考海岸线，不判断山脉、海冰或通航条件，也不自动改线。
-- `note` 记录货物或路线依据，`source` 记录设定出处。外部编辑后点击“重载底图 PNG”读入数据。图层参数可按类型开关，并调整线宽、编号、端点、名录和明暗配色。
-
-## 世界历 507 年末：国家与阵营（0.3）
-
-工作台左上角 **切换政区方案** 可一键调整现有管线。以下三种方案关闭通路，调整后点击“保存主题配置”可以保留当前方案。命令行也可直接指定：
-
-```bash
-.venv/bin/python main.py --render --map-mode nation  --out output/507_国家图.png
-.venv/bin/python main.py --render --map-mode faction --out output/507_阵营图.png
-.venv/bin/python main.py --render --map-mode mixed   --out output/507_混合图.png
-```
-
-| 方案 | 填色 | 阵营外缘、名称与名录 |
-| --- | --- | --- |
-| `nation` 国家 | 各国原色，省份轻微明暗变化 | 关闭 |
-| `faction` 阵营 | 同一阵营统一色系，区分核心、观察、直辖等身份；外部盟友保留本国色 | 开启 |
-| `mixed` 混合 | 各国原色，省份轻微明暗变化 | 开启 |
-
-阵营外缘向领土内侧绘制。实线为核心国、加盟国、正式成员和直辖地的共同外缘；长虚线为观察成员，短虚线为外部盟友。国家间的国界仍由国界图层单独绘制。“阵营外缘与名录”图层可分别调整线宽、阵营名称、名录位置和显隐。国名图层可切换全称与简称。
-
-### 编辑设定
-
-- `data/factions.json` 定义阵营 ID、名称、成立年、颜色、允许身份 `roles`、身份专色 `membership_colors` 和多个阵营名锚点 `label_positions`（原图像素）。`ums` 为现代国家联盟，`cns` 为意识国家联合体。配色和锚点用于排版。
-- `data/nations.json` 沿用国界原色作键。`faction` 引用阵营 ID，`membership` 可取 `core` 核心国、`constituent` 加盟国、`member` 正式成员、`administered` 委员会直辖、`observer` 观察成员、`ally` 外部盟友。未结盟时省略两个字段。名录从有领土的国家自动汇总。`label_pos`、`label_scale`、`leader` 分别控制国名位置、字号比例和质心引线。
-- 在地图上点选省份，右侧“省份 / 国家 JSON”中可修改关联阵营及身份，`Ctrl+S` 回写。该面板还显示人口（万人）、承载力（SU）、经济指数（467 年基准）。手改数据文件后点击“重载底图 PNG”同步读取三张数据表。
-- `data/provinces.json` 保留全部 86 个复合键。未给定的省名、地形和首都留空。`#4E516A`、`#737373`、`#FFFFFF` 三个零散色块暂记为无归属，可按原复合键核查。
-
-国家和地区的统计值取自[全球基础数据](../专题/全球基础数据.md#507年)，政治关系依据[大事件年表](../专题/大事件年表.md)，底图按[古典时期民族印象](../专题/古典时期民族印象.md)及现有地理设定对应。507 年末，祈符雨与桦洛莎为观察成员，规约保留地由委员会直辖，凝绒簇是与联盟平等结盟的独立国家。`config/project.json` 的 `map_date` 仅用于图注。
-
-## 地理坐标与测距（0.2）
-
-`config/project.json` 中的 `geography.prime_meridian_x` 为本初子午线在原图上的横坐标，取核心国首都所在经线 `X=4450`。首都选址参考点 `(4450, 2000)` 对应 `0°，20°S`，同一经线上从 `Y=2005` 起为陆地。赤道在 `Y=1600`，画幅覆盖南北纬 80° 之间，180° 经线在 `X=850`。改变零经线只改变坐标基准，底图不平移。旧工程未设置零经线时默认用画幅中心。
-
-- **读取坐标**：悬停查看像素和经纬度；右键单击复制可粘贴到 JSON 的 `[经度, 纬度]`，东经、北纬为正。右键拖动仍为平移。引擎可用 `ctx.pixel_to_lonlat(x, y)` 和 `ctx.lonlat_to_pixel(lon, lat)` 双向换算，极区坐标会落在画幅之外。
-- **测距尺**：选中“测距尺（球面 / 图上）”，左击起点，移动预览，再次左击确定终点，`Esc` 清除辅助线。状态栏同时显示球面最短距离和图上直线的像素数、平面换算值。黄色线段表示图上直线；高纬或跨图边测距请读球面值。
-- **经纬网**：现代主题默认主网 15°、次网 5°、边缘短刻度 1°。在图层参数里设置主次网间隔、海陆强度、颜色、字号或关闭图边刻度、名称、回归线和极圈；次网间隔设为 0 可关闭次网。调整后点“保存主题配置”。
-- **特殊纬线**：`geography.axial_tilt` 默认 23.5°，回归线为南北纬 23.5°（虚线），极圈为南北纬 66.5°（点划线）。修改工程配置后重新打开工作台。
-
-## 清理政区底图中的河湖空隙
-
-默认工程读取 `图片/清理后/国界图.png` 和 `图片/清理后/省份图.png`。编辑 `图片/` 下的原图后，在 `地图制作工具/` 中运行 `.venv/bin/python clean_river_gaps.py`，再重新打开工作台。脚本会重新生成两张副本，原图保留。
-
-脚本只处理 `海岸线图.png` 标为陆地、`河流与湖泊.png` 标为水系、且两张政区图都为纯黑的位置。从两岸逐层向内复制同一像素的国家色和省份色，避免产生新的省份复合键。两岸分属不同政区时，分界线按就近原则估算；没有政区相邻的水域保留为空。河湖仍由独立图层绘制。
-
----
-
-## 目录结构与解耦设计
+## 目录结构
 
 ```text
-地图制作工具/
-├── config/project.json        # 全局配置（分辨率、比例尺、底图路径、JSON 路径）
-├── data/
-│   ├── factions.json          # 阵营定义、身份选项、配色与阵营名锚点
-│   ├── routes.json            # 共享集散点、贸易线路和资料出处
-│   ├── nations.json           # 国家设定（名称、配色、联盟、首都、国名锚点等）
-│   └── provinces.json         # 省份设定（复合键 -> 省名、归属国家、地形、省名锚点等）
-├── core/                      # 【纯引擎层，零 GUI 依赖】
-│   ├── context.py             # WorldContext 全局输入信息与复合索引管理
-│   ├── geography.py           # 等距圆柱投影、坐标转换和大圆距离
-│   ├── factions.py            # 阵营身份、配色与政区方案
-│   ├── routes.py              # 线路投影、平滑和跨图边处理
-│   ├── canvas.py              # 透明底图创建、RGBA 混合合成与无损 PNG 保存
-│   ├── step.py                # BaseStep 算子基类、ParamSpec 与 StepRegistry
-│   ├── pipeline.py            # 分层数据流执行引擎 + 自动增量缓存
-│   └── theme.py               # 主题插件发现与加载器
-├── steps/                     # 【内置标准算子】
-│   ├── ocean_fill.py          # 海洋渐变与浅海带
-│   ├── land_fill.py           # 陆地与无主荒地基底
-│   ├── province_fill.py       # 国家/省份/联盟填色 + 主题统一调色
-│   ├── faction_overlay.py     # 阵营外缘、SVG 徽记、阵营名和动态名录
-│   ├── routes.py              # 航道、贸易通路和编号名录
-│   ├── borders.py             # 海岸线、省界（支持虚线）、国界
-│   ├── rivers.py              # 河流与湖泊掩码叠加
-│   ├── graticule.py           # 主次经纬网、特殊线与四边刻度
-│   └── labels.py              # 自动中文字体标注（支持 JSON 锚点覆盖）
-├── themes/                    # 【主题风格插件目录】
-│   ├── modern_atlas/          # 现代政区地图集
-│   ├── parchment_vintage/     # 古典羊皮纸（含 custom_steps.py 自定义算子示例）
-│   └── dark_tactical/         # 暗黑战略沙盘
-└── ui/                        # 【PySide6 可视化工作台】
-    ├── canvas_view.py         # 像素精确画布（无模糊缩放、拖拽、选省高亮、测距）
-    ├── inspector_panel.py     # 自动生成图层参数面板 + 省份/国家 JSON 编辑器
-    ├── route_editor.py        # 线路选择、控制点拖动和撤销
-    └── main_window.py         # 主窗口
+仓库根目录/
+├── 素材/                                  # 【统一素材来源：底图、徽记、立绘、专题与原稿】
+│   ├── 底图/                              # 海岸线图.png / 河流与湖泊.png / 国界图.png / 省份图.png
+│   ├── 徽记/                              # 现代国家联盟.svg / 意识国家联合体.svg
+│   ├── 立绘/                              # 角色立绘及尺寸说明
+│   ├── 原稿/                              # Krita (.kra) 工程原稿
+│   └── 专题/507_暗夜态势/                 # briefing_507.json / briefing_507_sidebar.md / cns_labor_table.csv
+│
+└── 地图制作工具/
+    ├── pyproject.toml                     # 核心构建依赖 vs [studio] 界面可选依赖
+    ├── build.py                           # 【无头构建流 CLI，零 PySide6 依赖】
+    ├── studio.py                          # 【PySide6 可视化工作台入口】
+    ├── config/project.json                # 画布/投影参数、素材路径、数据路径与 targets 成品清单
+    ├── data/                              # 【通用世界观结构化数据】
+    │   ├── factions.json                  # 阵营定义、身份选项、配色、徽记路径与阵营名锚点
+    │   ├── nations.json                   # 国家设定（名称、配色、联盟、首都、国名锚点等）
+    │   ├── provinces.json                 # 省份设定（复合键 -> 省名、归属国家、地形、省名锚点等）
+    │   ├── cities.json                    # 城市地标（首都/重要城市/城镇）与自由文字标注
+    │   └── routes.json                    # 共享集散点、贸易线路和资料出处
+    ├── engine/                            # 【纯构建引擎层，零 GUI 依赖】
+    │   ├── context.py                     # WorldContext 素材与数据加载、索引与坐标换算
+    │   ├── pipeline.py                    # 分层数据流执行引擎 + 声明式增量缓存
+    │   ├── builder.py                     # 目标清单解析与多目标批构建
+    │   ├── step.py                        # BaseStep 算子基类（data_deps）、ParamSpec 与 StepRegistry
+    │   ├── theme.py                       # 主题插件发现与加载器（支持单文件或 steps/ 子包）
+    │   ├── canvas.py                      # 透明底图创建、RGBA 混合合成与无损 PNG 保存
+    │   ├── geography.py                   # 等距圆柱投影、坐标转换与大圆距离
+    │   ├── factions.py                    # 阵营身份、配色与政区方案
+    │   ├── routes.py                      # 线路投影、平滑与跨图边处理
+    │   ├── fonts.py                       # 统一 CJK 字体加载与缓存
+    │   ├── svg.py                         # 基于 resvg-py 的无头 SVG 栅格化与缓存
+    │   └── steps/                         # 内置标准图层算子
+    │       ├── _morph.py                  # 纯 NumPy 像素形态学与边界提取
+    │       ├── ocean_fill.py              # 海洋渐变与浅海带
+    │       ├── land_fill.py               # 陆地与无主荒地基底
+    │       ├── province_fill.py           # 国家/省份/联盟填色 + 主题统一调色
+    │       ├── borders.py                 # 海岸线、省界（支持虚线）、国界
+    │       ├── rivers.py                  # 河流与湖泊掩码叠加
+    │       ├── faction_overlay.py         # 阵营外缘、SVG 徽记、阵营名与动态名录
+    │       ├── routes.py                  # 航道、贸易通路与编号名录
+    │       ├── cities.py                  # 城市与重要地标（三级符号与方位偏移）
+    │       ├── graticule.py               # 主次经纬网、特殊纬线与四边刻度
+    │       ├── labels.py                  # 中文字体标注（支持 JSON 锚点覆盖与自定义文字）
+    │       └── map_legend.py              # 自动联动管线的基础图例、气温注记与多纬度比例尺
+    ├── themes/                            # 【主题风格插件目录】
+    │   ├── modern_atlas/                  # 现代政区地图集
+    │   ├── dark_tactical/                 # 暗黑战略沙盘
+    │   ├── parchment_vintage/             # 古典羊皮纸（custom_steps.py 单文件算子示例）
+    │   └── night_briefing/                # 暗夜战略态势图（steps/ 模块化算子包）
+    │       ├── theme.json
+    │       └── steps/
+    │           ├── common.py              # 共享色表与专题配置加载
+    │           ├── terrain.py             # 暗夜政区与战术国界/前沿警示线
+    │           ├── lights.py              # 卫星夜景灯光与发光路网
+    │           ├── labels.py              # 跨洲弯曲大字与暗夜地名/城市标
+    │           ├── sidebar.py             # 左侧边缘渐变与 Markdown 梗概排版
+    │           ├── hud.py                 # 阵营悬浮情报组（徽记、立绘、议会图、工时表）
+    │           └── finish.py              # 胶片暗角与模拟光栅质感收尾
+    ├── ui/                                # 【PySide6 可视化工作台，仅单向依赖 engine】
+    │   ├── canvas_view.py                 # 像素精确画布（无模糊缩放、拖拽、选省高亮、测距）
+    │   ├── inspector_panel.py             # 自动生成图层参数面板 + 省份/国家 JSON 编辑器
+    │   ├── layout_editor.py               # 版面摆件可视化拖拽摆放（图例、比例尺、名录、徽记与悬浮组）
+    │   ├── city_label_editor.py           # 城市地标、国名标注与自定义文字可视化编辑与拖拽
+    │   ├── route_editor.py                # 线路选择、控制点拖动与撤销
+    │   └── main_window.py                 # 主窗口
+    └── output/                            # 成品输出目录（git 忽略）
 ```
+
+---
+
+## 世界历 507 年末成图方案
+
+| 目标 ID | 成品图 | 主题 | 政区模式 | 说明 |
+| --- | --- | --- | --- | --- |
+| `trade_507` | `output/507_贸易图.png` | `modern_atlas` | `trade` | 阵营色 + 经纬网 + 阵营名录 + 19 条可见贸易通路 |
+| `night_briefing_507` | `output/507_暗夜态势图.png` | `night_briefing` | — | 卫星夜景灯光、热点前沿线、跨洲弯曲大字与阵营情报 HUD |
+| `nation_507` | `output/507_国家图.png` | `modern_atlas` | `nation` | 各国原色 + 省内轻微明暗变化，关闭阵营外缘与线路 |
+| `faction_507` | `output/507_阵营图.png` | `modern_atlas` | `faction` | 同阵营统一色系区分成员身份，开启阵营外缘与名录 |
+| `mixed_507` | `output/507_混合图.png` | `modern_atlas` | `mixed` | 各国原色 + 阵营外缘与名录 |
+| `parchment` | `output/world_parchment_vintage.png` | `parchment_vintage` | — | 古典羊皮纸海图风格 |
+| `dark_tactical` | `output/world_dark_tactical.png` | `dark_tactical` | — | 暗黑战略沙盘风格 |
+
+- 阵营矢量徽记位于 [现代国家联盟.svg](../素材/徽记/现代国家联盟.svg) 与 [意识国家联合体.svg](../素材/徽记/意识国家联合体.svg)，在 `data/factions.json` 的 `emblem.path` 中引用。
+- 507 暗夜态势图的图文配置、侧边栏 Markdown 与联合体工时核算表均位于 `../素材/专题/507_暗夜态势/`。
+- 本初子午线在 [config/project.json](config/project.json) 中设为 `prime_meridian_x = 4450`，地轴倾角 `axial_tilt = 20°`（回归线 ±20°、极圈 ±70°）。
 
 ---
 
@@ -168,11 +155,18 @@ cd 地图制作工具
 - **平移**：按住 **右键 / 中键 / 空格+左键** 拖动
 - **快捷键**：`F` 适应全图 · `1` 100% 原始像素 · `Ctrl+S` 保存并回写 JSON
 - **查看每一步**：点击左侧管线中任意一步，可在顶部切换 **“累积到此步”** 或 **“仅看当前单层（透明底）”**
-- **改图回写 JSON**：点选地图上任意省份 → 右侧切换至“省份 / 国家 JSON”修改名称、颜色、归属国家（改归属后国界线自动重算）或点击地图重新放置国名/省名坐标 → `Ctrl+S` 回写磁盘。
+- **可视化编辑**：
+  - **省份 / 国家 JSON** 页：点选地图省份修改名称、颜色、阵营与归属，国界线自动重算。
+  - **线路** 页：拖动白点改当前线路、拖动蓝点改共享节点，`Shift + 左击` 插入拐点。
+  - **城市与标注** 页：增删/拖拽城市、国名及自定义文字；自动读取当前主题地名算子的独立坐标字段。
+  - **版面** 页：直接拖拽图例、比例尺、名录、阵营徽记与暗夜悬浮组。
 
 ---
 
-## 如何扩展新风格 / 新图层算子？
+## 如何扩展新主题或算子？
 
-1. **只换配色/顺序/参数**：在 `themes/` 下复制任意文件夹，修改其中的 `theme.json` 即可自动出现在主题列表。
-2. **新增专属特效算子**：参考 `themes/parchment_vintage/custom_steps.py`，继承 `BaseStep` 并加上 `@register_step` 装饰器，声明 `param_specs`，界面会自动为其生成对应的颜色选择器、滑块和开关。
+1. **仅调整配色/图层顺序/参数**：在 `themes/` 下复制任意目录并修改 `theme.json` 即可自动发现。
+2. **新增自定义算子**：
+   - 少量算子可放在 `themes/<主题名>/custom_steps.py`（参考 `parchment_vintage`）；
+   - 复杂主题可拆为 `themes/<主题名>/steps/` 子包（参考 `night_briefing`）；
+   - 继承 `engine.step.BaseStep`，使用 `@register_step` 注册，并通过 `data_deps = frozenset(...)` 声明数据依赖。

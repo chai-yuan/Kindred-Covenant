@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Type
+from typing import TYPE_CHECKING, Any, Dict, FrozenSet, List, Optional, Sequence, Tuple, Type
 
 import numpy as np
 
-from .context import WorldContext
+if TYPE_CHECKING:
+    from .context import WorldContext
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,8 @@ class BaseStep(ABC):
     """数据流管线中单个处理步骤的抽象基类。
 
     默认约定：
+    - `data_deps`：声明式数据依赖集合，可选值包含 `"world"`、`"routes"`、`"cities"`、`"labels"`、`"briefing"`。
+      Pipeline 据此精准失效缓存，不再硬编码步骤名称。
     - `replaces_canvas = False`：render() 返回本步骤独立生成的 RGBA 透明图层，由管线按
       blend_mode 与 opacity 合成到当前画布。
     - `replaces_canvas = True`：render() 直接基于当前画布做全局滤镜/调色处理并返回新画布。
@@ -38,9 +41,30 @@ class BaseStep(ABC):
     step_type: str = ""
     display_name: str = ""
     description: str = ""
-    depends_on_json: bool = False
+    data_deps: FrozenSet[str] = frozenset()
+    depends_on_json: bool = False  # 兼容旧自定义算子：未声明 data_deps 时回退为 {"world"}
+    depends_on_pipeline: bool = False
     replaces_canvas: bool = False
+    label_pos_field: Optional[str] = None
     param_specs: Sequence[ParamSpec] = ()
+
+    @classmethod
+    def effective_data_deps(cls) -> FrozenSet[str]:
+        """返回本步骤声明的全部数据依赖键。"""
+        if cls.data_deps:
+            return cls.data_deps
+        if cls.depends_on_json:
+            return frozenset({"world"})
+        return frozenset()
+
+    @classmethod
+    def resolve_nation_label_pos(
+        cls,
+        ctx: "WorldContext",
+        nation_id: str,
+    ) -> Optional[Tuple[int, int]]:
+        """返回该地名步骤绘制某国名时的实际锚点，供渲染与交互编辑器共用。"""
+        return ctx.get_nation_centroid(nation_id)
 
     def resolve_params(self, raw_params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """用默认值补齐缺失参数。"""
@@ -52,7 +76,7 @@ class BaseStep(ABC):
     @abstractmethod
     def render(
         self,
-        ctx: WorldContext,
+        ctx: "WorldContext",
         canvas: np.ndarray,
         params: Dict[str, Any],
     ) -> np.ndarray:

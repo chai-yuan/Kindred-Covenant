@@ -15,6 +15,13 @@
       "membership_colors": {
         "core": "#224F99"
       },
+      "emblem": {
+        "path": "../素材/徽记/现代国家联盟.svg",
+        "center": [5100, 1420],
+        "width": 250,
+        "outline": "#153967",
+        "flag_field": "#153967"
+      },
       "label_positions": [[5100, 1655]]
     },
     "cns": {
@@ -28,6 +35,13 @@
       "membership_colors": {
         "observer": "#9DCA82",
         "administered": "#14634A"
+      },
+      "emblem": {
+        "path": "../素材/徽记/意识国家联合体.svg",
+        "center": [3970, 610],
+        "width": 250,
+        "outline": "#F6F4EB",
+        "flag_field": "#134B34"
       },
       "label_positions": [[3970, 820], [2530, 2570]]
     }

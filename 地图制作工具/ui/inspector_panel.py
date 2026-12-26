@@ -26,11 +26,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from core.canvas import BLEND_MODES
-from core.context import WorldContext
-from core.factions import MEMBERSHIPS
-from core.pipeline import StepConfig
-from core.step import ParamSpec, StepRegistry
+from engine.canvas import BLEND_MODES
+from engine.context import WorldContext
+from engine.factions import MEMBERSHIPS
+from engine.pipeline import StepConfig
+from engine.step import ParamSpec, StepRegistry
 
 
 class ColorPickerWidget(QWidget):

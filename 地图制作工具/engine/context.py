@@ -1,8 +1,8 @@
-"""全局世界上下文 WorldContext：管理所有静态底图与可编辑 JSON 设定数据。
+"""全局世界上下文 WorldContext：管理底图素材与通用世界 JSON 数据。
 
 核心约定：
-- 省份唯一键采用复合键 "{nation_hex}+{province_hex}"，确保即使不同国家内出现相同省份 RGB 也不会冲突。
-- 支持通过 JSON 动态覆盖某省份的归属国家、国家展示颜色与标注锚点，并回写磁盘。
+- 省份唯一键采用复合键 "{nation_hex}+{province_hex}"，确保不同国家内出现相同省份 RGB 也不会冲突。
+- 直接消费 `../素材/底图/` 下的现成底图，不包含任何临时预处理逻辑。
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import numpy as np
 from PIL import Image
@@ -51,10 +51,13 @@ class WorldContext:
         self.pixels_per_degree: float = 20.0
         self.km_per_pixel: float = 4.0
 
-        # 版本号（用于管线精准缓存失效）
+        # 版本号（供 Pipeline 按声明式 data_deps 精准失效缓存）
         self.raster_version: int = 0
         self.data_version: int = 0
-        self.route_version = 0
+        self.route_version: int = 0
+        self.city_version: int = 0
+        self.label_version: int = 0
+        self.briefing_version: int = 0
 
         # 栅格底图矩阵
         self.land_mask: np.ndarray = np.zeros((1, 1), dtype=bool)
@@ -72,9 +75,26 @@ class WorldContext:
         # 结构化设定 JSON
         self.nations_path: Path = self.tool_root / "data" / "nations.json"
         self.provinces_path: Path = self.tool_root / "data" / "provinces.json"
+        self.factions_path: Path = self.tool_root / "data" / "factions.json"
+        self.routes_path: Path = self.tool_root / "data" / "routes.json"
+        self.cities_path: Path = self.tool_root / "data" / "cities.json"
+
         self.nations: Dict[str, Dict[str, Any]] = {}
         self.provinces: Dict[str, Dict[str, Any]] = {}
         self.factions: Dict[str, Dict[str, Any]] = {}
+        self.faction_meta: Dict[str, Any] = {}
+        self.nation_meta: Dict[str, Any] = {}
+        self.province_meta: Dict[str, Any] = {}
+        self.route_data: Dict[str, Any] = {"nodes": {}, "routes": {}}
+        self.cities: List[Dict[str, Any]] = []
+        self.custom_labels: List[Dict[str, Any]] = []
+        self.cities_meta: Dict[str, Any] = {}
+
+        # 通用外部 JSON 内存草稿覆盖（编辑器实时预览用，与具体主题解耦）
+        self._draft_json_overrides: Dict[str, Dict[str, Any]] = {}
+
+        # 当前管线中其他已启用步骤的解析快照（供图例等汇总图层联动读取）
+        self.active_steps: Dict[str, Dict[str, Any]] = {}
 
         # 派生缓存（随 data_version 懒计算）
         self._cached_effective_nation_version: int = -1
@@ -86,14 +106,63 @@ class WorldContext:
         self.load_all()
 
     # ------------------------------------------------------------------
-    # 加载与重载
+    # 路径解析与外部 JSON 读取
     # ------------------------------------------------------------------
-    def _resolve_path(self, rel_or_abs: str) -> Path:
+    def resolve_path(self, rel_or_abs: str | Path) -> Path:
         p = Path(rel_or_abs)
         if p.is_absolute():
             return p
         return (self.tool_root / p).resolve()
 
+    def load_external_json(self, rel_or_abs: str | Path) -> Dict[str, Any]:
+        """读取外部专题 JSON；若编辑器存在未保存草稿，则优先返回内存草稿。"""
+        path = self.resolve_path(rel_or_abs)
+        override = self._draft_json_overrides.get(str(path))
+        if override is not None:
+            return override
+        if not path.exists():
+            return {}
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def get_or_load_draft_json(self, rel_or_abs: str | Path) -> Tuple[Optional[Path], Dict[str, Any]]:
+        """供编辑器获取可原地修改的外部 JSON 内存草稿。"""
+        path = self.resolve_path(rel_or_abs)
+        key = str(path)
+        if key in self._draft_json_overrides:
+            return path, self._draft_json_overrides[key]
+        if not path.exists():
+            return None, {}
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self._draft_json_overrides[key] = data
+        return path, data
+
+    def save_draft_json(self, path: Path) -> bool:
+        """将指定外部 JSON 的内存草稿回写磁盘。"""
+        key = str(path.resolve())
+        data = self._draft_json_overrides.get(key)
+        if data is None:
+            return False
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        return True
+
+    def clear_draft_json(self) -> None:
+        self._draft_json_overrides.clear()
+
+    def versions_for(self, deps: Iterable[str]) -> Dict[str, int]:
+        """返回指定数据依赖集合对应的当前版本号字典。"""
+        table = {
+            "world": self.data_version,
+            "routes": self.route_version,
+            "cities": self.city_version,
+            "labels": self.label_version,
+            "briefing": self.briefing_version,
+        }
+        return {dep: table[dep] for dep in sorted(set(deps)) if dep in table}
+
+    # ------------------------------------------------------------------
+    # 加载与重载
+    # ------------------------------------------------------------------
     def load_all(self) -> None:
         """加载工程配置、全部底图和 JSON 设定数据。"""
         with self.project_config_path.open("r", encoding="utf-8") as f:
@@ -114,10 +183,11 @@ class WorldContext:
         )
 
         data_cfg = self.config.get("data", {})
-        self.nations_path = self._resolve_path(data_cfg.get("nations", "data/nations.json"))
-        self.factions_path = self._resolve_path(data_cfg.get("factions", "data/factions.json"))
-        self.routes_path = self._resolve_path(data_cfg.get("routes", "data/routes.json"))
-        self.provinces_path = self._resolve_path(data_cfg.get("provinces", "data/provinces.json"))
+        self.nations_path = self.resolve_path(data_cfg.get("nations", "data/nations.json"))
+        self.factions_path = self.resolve_path(data_cfg.get("factions", "data/factions.json"))
+        self.routes_path = self.resolve_path(data_cfg.get("routes", "data/routes.json"))
+        self.cities_path = self.resolve_path(data_cfg.get("cities", "data/cities.json"))
+        self.provinces_path = self.resolve_path(data_cfg.get("provinces", "data/provinces.json"))
 
         self.reload_rasters()
         self.reload_json_data()
@@ -140,10 +210,10 @@ class WorldContext:
     def reload_rasters(self) -> None:
         """重新读取所有 PNG 底图并重建 (国家RGB+省份RGB) 复合索引与几何统计。"""
         inputs = self.config.get("inputs", {})
-        coast_path = self._resolve_path(inputs["coastline"])
-        nation_path = self._resolve_path(inputs["nations_map"])
-        prov_path = self._resolve_path(inputs["provinces_map"])
-        river_path = self._resolve_path(inputs["rivers"])
+        coast_path = self.resolve_path(inputs["coastline"])
+        nation_path = self.resolve_path(inputs["nations_map"])
+        prov_path = self.resolve_path(inputs["provinces_map"])
+        river_path = self.resolve_path(inputs["rivers"])
 
         coast_rgb = self._load_packed_rgb(coast_path)
         self.nation_rgb_map = self._load_packed_rgb(nation_path)
@@ -176,13 +246,11 @@ class WorldContext:
         flat_ids = self.province_id_map.ravel()
         counts = np.bincount(flat_ids, minlength=n_ids)
 
-        # 单次扫描高速计算每个省份的质心与包围盒
         ys = np.repeat(np.arange(self.height, dtype=np.int64), self.width)
         xs = np.tile(np.arange(self.width, dtype=np.int64), self.height)
         sum_x = np.bincount(flat_ids, weights=xs, minlength=n_ids)
         sum_y = np.bincount(flat_ids, weights=ys, minlength=n_ids)
 
-        # 计算 bbox（用 ufunc.at 高效更新最小最大值）
         x_min = np.full(n_ids, self.width, dtype=np.int32)
         y_min = np.full(n_ids, self.height, dtype=np.int32)
         x_max = np.full(n_ids, -1, dtype=np.int32)
@@ -233,7 +301,7 @@ class WorldContext:
             meta = raw.pop("_meta", {})
             return raw.get(key, raw), meta
 
-        factions, _ = load_table(self.factions_path, "factions")
+        factions, faction_meta = load_table(self.factions_path, "factions")
         nations, nation_meta = load_table(self.nations_path, "nations")
         provinces, province_meta = load_table(self.provinces_path, "provinces")
         route_data = {"nodes": {}, "routes": {}}
@@ -248,15 +316,27 @@ class WorldContext:
             fid, role = nation.get("faction"), nation.get("membership")
             if (fid or role) and (fid not in factions or role not in factions[fid].get("roles", MEMBERSHIPS)):
                 raise ValueError(f"{nid} 的阵营或身份无效：{fid} / {role}")
-        self.factions = factions
+        self.factions, self.faction_meta = factions, faction_meta
+        self._draft_json_overrides.clear()
         self.route_data = route_data
         self.route_version += 1
         self.nations, self.nation_meta = nations, nation_meta
         self.provinces, self.province_meta = provinces, province_meta
+        if self.cities_path.exists():
+            raw_cities = json.loads(self.cities_path.read_text(encoding="utf-8"))
+            self.cities_meta = dict(raw_cities.get("_meta", {}))
+            self.cities = list(raw_cities.get("cities", []))
+            self.custom_labels = list(raw_cities.get("custom_labels", []))
+        else:
+            self.cities_meta = {}
+            self.cities = []
+            self.custom_labels = []
 
-        # 为底图中出现但 JSON 里尚无记录的省份/国家自动补齐内存占位项，不破坏磁盘文件
         self._ensure_memory_entries()
         self.data_version += 1
+        self.city_version += 1
+        self.label_version += 1
+        self.briefing_version += 1
         self._cached_effective_nation_version = -1
 
     def _ensure_memory_entries(self) -> None:
@@ -301,10 +381,45 @@ class WorldContext:
         with self.provinces_path.open("w", encoding="utf-8") as f:
             json.dump(provinces_payload, f, ensure_ascii=False, indent=2)
 
+    def save_factions_data(self) -> None:
+        """将当前内存中的阵营设定整齐回写到 factions.json。"""
+        self.factions_path.parent.mkdir(parents=True, exist_ok=True)
+        payload: Dict[str, Any] = {}
+        if self.faction_meta:
+            payload["_meta"] = self.faction_meta
+        payload["factions"] = self.factions
+        with self.factions_path.open("w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    def save_cities_data(self) -> None:
+        """将当前内存中的城市与自定义文字标注回写到 cities.json。"""
+        self.cities_path.parent.mkdir(parents=True, exist_ok=True)
+        payload: Dict[str, Any] = {}
+        if self.cities_meta:
+            payload["_meta"] = self.cities_meta
+        payload["cities"] = self.cities
+        payload["custom_labels"] = self.custom_labels
+        with self.cities_path.open("w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+
     def mark_data_modified(self) -> None:
-        """通知系统 JSON 数据已在内存中更新，促使依赖 JSON 的管线步骤重算。"""
+        """通知系统世界设定数据已更新，促使依赖 world/cities/labels 的管线步骤重算。"""
         self.data_version += 1
+        self.city_version += 1
+        self.label_version += 1
         self._cached_effective_nation_version = -1
+
+    def mark_cities_modified(self) -> None:
+        """仅城市数据变化：只使依赖 cities 的图层失效。"""
+        self.city_version += 1
+
+    def mark_labels_modified(self) -> None:
+        """仅文字标注变化：只使依赖 labels 的图层失效。"""
+        self.label_version += 1
+
+    def mark_briefing_modified(self) -> None:
+        """仅专题态势草稿变化：只使依赖 briefing 的图层失效。"""
+        self.briefing_version += 1
 
     # ------------------------------------------------------------------
     # 派生映射：考虑 JSON 归属覆盖后的有效国家索引矩阵
@@ -317,7 +432,6 @@ class WorldContext:
         n_provs = len(self.id_to_province_key)
         lut = np.zeros(n_provs, dtype=np.int32)
 
-        # 按像素加权计算每个国家的质心
         acc_x: Dict[str, float] = {}
         acc_y: Dict[str, float] = {}
         acc_w: Dict[str, int] = {}

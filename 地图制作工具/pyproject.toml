@@ -1,12 +1,17 @@
 [project]
 name = "kindred-map-studio"
-version = "1.0.0"
-description = "基于像素底图与 JSON 数据的分层地图制作与交互工作台"
+version = "1.1.0"
+description = "基于像素底图与 JSON 数据的分层地图构建流水线与可视化工作台"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
     "pillow>=10.0",
+    "resvg-py>=0.2",
+]
+
+[project.optional-dependencies]
+studio = [
     "PySide6>=6.6",
 ]
 
